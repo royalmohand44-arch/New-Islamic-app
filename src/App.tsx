@@ -70,7 +70,7 @@ export function App() {
           </button>
 
           <h1 className="mr1-page-title absolute left-1/2 -translate-x-1/2 text-2xl font-bold text-[#F3F0E8]">
-            {({ home: 'نداء', prayers: 'الصلاة', mushaf: 'المصحف', azkar: 'الأذكار', settings: 'الأقسام' } as Record<MobileTab, string>)[currentTab]}
+            {({ home: 'نداء', prayers: 'الصلاة', mushaf: 'المصحف', azkar: 'الأذكار', settings: 'الإعدادات' } as Record<MobileTab, string>)[currentTab]}
           </h1>
 
           <div className="flex items-center gap-2">
