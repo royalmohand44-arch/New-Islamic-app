@@ -767,3 +767,278 @@
   .mr1-azkar-screen .group.relative { padding: 14px; }
   .mr1-azkar-screen .group.relative > p.font-quran { font-size: 1.22rem; line-height: 2.05; }
 }
+
+
+/* Phase 4 — comfortable Madinah Mushaf reading and visible page navigation */
+.mushaf-reader {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  gap: 12px;
+  padding-bottom: max(112px, calc(100px + env(safe-area-inset-bottom)));
+}
+.mushaf-toolbar {
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0 2px;
+}
+.mushaf-toolbar__group {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.mushaf-button, .mushaf-icon-button, .mushaf-juz-select select {
+  min-height: 42px;
+}
+.mushaf-page {
+  width: 100%;
+  min-height: clamp(590px, 168vw, 790px);
+  border-radius: 4px;
+  background-color: var(--mushaf-bg);
+  box-shadow:
+    0 18px 42px rgba(0,0,0,.25),
+    inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.mushaf-page::before { inset: 8px; }
+.mushaf-header {
+  padding: 18px 20px 11px;
+}
+.mushaf-body {
+  padding: 12px 19px 6px;
+}
+.mushaf-layout {
+  width: 100%;
+  flex: 1 0 auto;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 14px 16px 8px;
+}
+.mushaf-layout__line {
+  width: 100%;
+  font-size: calc(clamp(10.8px, 3.15vw, 13.2px) * var(--mushaf-scale, 1));
+  line-height: 1.86;
+  letter-spacing: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.mushaf-reader--amiri .mushaf-layout__line {
+  font-size: calc(clamp(10px, 2.9vw, 12.4px) * var(--mushaf-scale, 1));
+}
+.mushaf-layout__blank { min-height: .48em; }
+.mushaf-footer { padding: 13px 18px 18px; }
+.mushaf-page-number {
+  min-width: 62px;
+  min-height: 38px;
+  font-family: "Plus Jakarta Sans", "KFGQPC HafsEx1", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mushaf-navigation-panel {
+  width: 100%;
+  padding: 13px 15px 12px;
+  border: 1px solid rgba(177,138,69,.25);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(26,57,64,.97), rgba(15,38,44,.98));
+  box-shadow: 0 12px 30px rgba(0,0,0,.17), inset 0 1px 0 rgba(255,255,255,.035);
+}
+.mushaf-navigation-panel__top {
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) 42px;
+  align-items: center;
+  gap: 10px;
+}
+.mushaf-navigation-panel__position {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  color: #B1C0BF;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mushaf-navigation-panel__position strong {
+  color: #F0D99D;
+  font-family: "Plus Jakarta Sans", "KFGQPC HafsEx1", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.mushaf-navigation-panel__position small {
+  color: #B1C0BF;
+  font-size: 11px;
+  font-weight: 600;
+}
+.mushaf-page-step {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(224,190,112,.28);
+  border-radius: 14px;
+  background: rgba(224,190,112,.10);
+  color: #F0D99D;
+}
+.mushaf-page-step:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.mushaf-page-range {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 9px 0 2px;
+  appearance: none;
+  background: transparent !important;
+  accent-color: #E0BE70;
+  cursor: pointer;
+}
+.mushaf-page-range::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(to left, #E0BE70 var(--mushaf-progress), rgba(177,192,191,.20) var(--mushaf-progress));
+}
+.mushaf-page-range::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(177,192,191,.20);
+}
+.mushaf-page-range::-moz-range-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: #E0BE70;
+}
+.mushaf-page-range::-webkit-slider-thumb {
+  width: 17px;
+  height: 17px;
+  margin-top: -6px;
+  appearance: none;
+  border: 3px solid #10242A;
+  border-radius: 50%;
+  background: #F0D99D;
+  box-shadow: 0 0 0 2px #DDBB69;
+}
+.mushaf-page-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid #10242A;
+  border-radius: 50%;
+  background: #F0D99D;
+  box-shadow: 0 0 0 2px #DDBB69;
+}
+.mushaf-navigation-panel__labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: #A8B8B7;
+  font-size: 10px;
+}
+.mushaf-resume-button {
+  color: #F0D99D;
+  border-color: rgba(224,190,112,.45);
+}
+.mushaf-resume-button strong {
+  font-family: "Plus Jakarta Sans", "KFGQPC HafsEx1", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+}
+.mushaf-playing-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 7px 12px;
+  border: 1px solid rgba(224,190,112,.30);
+  border-radius: 16px;
+  background: rgba(224,190,112,.09);
+  color: #F0D99D;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mushaf-playing-bar > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.mushaf-playing-bar__pulse {
+  display: inline-flex;
+  animation: mushaf-audio-pulse 1.5s ease-in-out infinite;
+}
+.mushaf-playing-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(224,190,112,.3);
+  border-radius: 10px;
+  color: #F0D99D;
+  background: rgba(6,20,25,.35);
+  font-size: 11px;
+}
+.mushaf-offline-note {
+  margin: 0;
+  line-height: 1.6;
+}
+@keyframes mushaf-audio-pulse {
+  0%, 100% { opacity: .55; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@media (max-width: 420px) {
+  .mushaf-reader {
+    gap: 10px;
+    padding-bottom: max(112px, calc(100px + env(safe-area-inset-bottom)));
+  }
+  .mushaf-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .mushaf-toolbar__group { gap: 6px; }
+  .mushaf-button {
+    min-height: 40px;
+    height: 40px;
+    padding-inline: 11px;
+    font-size: 11px;
+  }
+  .mushaf-icon-button {
+    width: 40px;
+    height: 40px;
+  }
+  .mushaf-page {
+    min-height: clamp(600px, 174vw, 735px);
+  }
+  .mushaf-header { padding: 16px 17px 10px; }
+  .mushaf-layout { padding: 12px 12px 7px; }
+  .mushaf-layout__line {
+    font-size: calc(clamp(10.4px, 3.05vw, 12.3px) * var(--mushaf-scale, 1));
+    line-height: 1.82;
+  }
+  .mushaf-reader--amiri .mushaf-layout__line {
+    font-size: calc(clamp(9.7px, 2.8vw, 11.5px) * var(--mushaf-scale, 1));
+  }
+  .mushaf-resume-button span { display: none; }
+  .mushaf-navigation-panel { padding: 11px 12px 10px; }
+}
+@media (max-width: 360px) {
+  .mushaf-toolbar__group { gap: 4px; }
+  .mushaf-button { padding-inline: 9px; }
+  .mushaf-icon-button { width: 36px; height: 36px; }
+  .mushaf-page { min-height: 610px; }
+  .mushaf-layout__line { line-height: 1.76; }
+}
+
+/* Keep the numeric UI steady, bold and legible; Quran ayah digits retain the
+   page's Uthmani typography where the source layout defines them. */
+.font-num {
+  font-family: "Plus Jakarta Sans", "KFGQPC HafsEx1", sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mushaf-ayah__marker {
+  font-family: "Plus Jakarta Sans", "KFGQPC HafsEx1", serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

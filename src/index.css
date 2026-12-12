@@ -55,9 +55,11 @@
 }
 
 .font-num {
-  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'KFGQPC HafsEx1', 'IBM Plex Sans Arabic', sans-serif;
+  font-weight: 800;
   font-feature-settings: 'tnum' on, 'lnum' on;
-  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0.01em;
 }
 
 /* Warm Sand Architectural Grid from Reference Image */

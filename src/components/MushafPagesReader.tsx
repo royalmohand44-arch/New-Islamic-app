@@ -127,17 +127,34 @@ function prepareMushafRows(rows: MushafRow): MushafRow {
   return prepared;
 }
 
-export const MushafPagesReader = React.memo(function MushafPagesReader() {
-  // Start on page 33 (matching the user's uploaded Mushaf photo!) or last saved page
-  const [currentPage, setCurrentPage] = useState<number>(() => {
-    const saved = localStorage.getItem('mr1_mushaf_page');
-    return saved ? parseInt(saved, 10) || 33 : 33;
-  });
+const readMushafPage = (key: string, fallback = 33): number => {
+  try {
+    const saved = Number(localStorage.getItem(key));
+    return Number.isInteger(saved) && saved >= 1 && saved <= 604
+      ? saved
+      : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
-  const [paperTheme, setPaperTheme] = useState<'dark' | 'parchment'>(() => {
-    const saved = localStorage.getItem('mr1_mushaf_theme_v2');
-    return (saved as 'dark' | 'parchment') || 'parchment'; // Traditional printed Mushaf paper by default
-  });
+const readMushafTheme = (): 'dark' | 'parchment' => {
+  try {
+    return localStorage.getItem('mr1_mushaf_theme_v2') === 'dark'
+      ? 'dark'
+      : 'parchment';
+  } catch {
+    return 'parchment';
+  }
+};
+
+export const MushafPagesReader = React.memo(function MushafPagesReader() {
+  // Restore the latest reading position; invalid or unavailable values fall back safely.
+  const [currentPage, setCurrentPage] = useState<number>(() =>
+    readMushafPage('mr1_mushaf_page', 33)
+  );
+
+  const [paperTheme, setPaperTheme] = useState<'dark' | 'parchment'>(readMushafTheme);
 
   const [mushafFont, setMushafFont] = useState<MushafFont>(() => {
     // KFGQPC is the printed Mushaf's own typeface; Amiri Quran is the
@@ -147,10 +164,9 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
       : 'uthmani';
   });
 
-  const [bookmarkedPage, setBookmarkedPage] = useState<number>(() => {
-    const saved = localStorage.getItem('mr1_mushaf_bookmark');
-    return saved ? parseInt(saved, 10) || 33 : 33;
-  });
+  const [bookmarkedPage, setBookmarkedPage] = useState<number>(() =>
+    readMushafPage('mr1_mushaf_bookmark', 33)
+  );
 
   const [pageAyahs, setPageAyahs] = useState<MushafAyah[]>([]);
   const [loadingPage, setLoadingPage] = useState<boolean>(false);
@@ -190,11 +206,20 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
 
   // Save current page
   useEffect(() => {
-    localStorage.setItem('mr1_mushaf_page', String(currentPage));
+    try {
+      localStorage.setItem('mr1_mushaf_page', String(currentPage));
+      localStorage.setItem('mr1_mushaf_last_read_at', new Date().toISOString());
+    } catch {
+      // Reading continues normally when browser storage is unavailable.
+    }
   }, [currentPage]);
 
   useEffect(() => {
-    localStorage.setItem('mr1_mushaf_theme_v2', paperTheme);
+    try {
+      localStorage.setItem('mr1_mushaf_theme_v2', paperTheme);
+    } catch {
+      // Theme remains active for this session even if it cannot be persisted.
+    }
   }, [paperTheme]);
 
   // Load the exact Madinah Mushaf line layout once.
@@ -391,16 +416,27 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
         return;
       }
 
-      // Next Ayah automatically
-      const currentIdx = pageAyahs.findIndex((a) => a.number === ayah.number);
-      if (currentIdx !== -1 && currentIdx + 1 < pageAyahs.length) {
-        const next = pageAyahs[currentIdx + 1];
+      // Continue with the next ayah even when it starts on the following page.
+      const nextNumber = ayah.number + 1;
+      const next =
+        pageAyahs.find((candidate) => candidate.number === nextNumber) ||
+        Object.values(localPagesRef.current || {})
+          .flat()
+          .find((candidate) => candidate.number === nextNumber);
+
+      if (next) {
+        if (next.page !== currentPage) setCurrentPage(next.page);
         setActiveAyah(next);
         playAyahAudio(next);
       } else {
         setIsPlaying(false);
         setPlayingAyahGlobal(null);
       }
+    };
+
+    audio.onerror = () => {
+      setIsPlaying(false);
+      setPlayingAyahGlobal(null);
     };
   };
 
@@ -415,7 +451,11 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
   const handleSaveBookmark = (pageToSave?: number) => {
     const page = pageToSave || currentPage;
     setBookmarkedPage(page);
-    localStorage.setItem('mr1_mushaf_bookmark', String(page));
+    try {
+      localStorage.setItem('mr1_mushaf_bookmark', String(page));
+    } catch {
+      // Keep the in-session bookmark even when persistent storage is blocked.
+    }
     setBookmarkedAyahSuccess(true);
     setTimeout(() => setBookmarkedAyahSuccess(false), 2000);
   };
@@ -524,6 +564,7 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
   const juzNum = firstAyah?.juz || 1;
   const currentSurah = firstAyah?.surah.name || 'البقرة';
   const isDark = paperTheme === 'dark';
+  const readingProgress = Math.round((currentPage / 604) * 100);
   const mushafTextSize = getAppSetting('mushafTextSize');
   const mushafScale =
     mushafTextSize === 1 ? 0.9 : mushafTextSize === 3 ? 1.12 : 1;
@@ -689,6 +730,18 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
               ))}
             </select>
           </div>
+          {bookmarkedPage !== currentPage && (
+            <button
+              type="button"
+              onClick={() => setCurrentPage(bookmarkedPage)}
+              className="mushaf-button mushaf-resume-button"
+              aria-label={`العودة إلى العلامة المحفوظة في الصفحة ${toArabicDigits(bookmarkedPage)}`}
+            >
+              <Bookmark size={13} />
+              <span>علامتي</span>
+              <strong>{toArabicDigits(bookmarkedPage)}</strong>
+            </button>
+          )}
         </div>
 
         <div className="mushaf-toolbar__group">
@@ -749,10 +802,80 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
         </div>
       </div>
 
+      <section className="mushaf-navigation-panel" aria-label="التنقل بين صفحات المصحف">
+        <div className="mushaf-navigation-panel__top">
+          <button
+            type="button"
+            className="mushaf-page-step"
+            onClick={goToPrevPage}
+            disabled={currentPage <= 1}
+            aria-label="الصفحة السابقة"
+          >
+            <ChevronRight size={18} />
+          </button>
+
+          <div className="mushaf-navigation-panel__position">
+            <span>الصفحة الحالية</span>
+            <strong>
+              {toArabicDigits(currentPage)}
+              <small> / {toArabicDigits(604)}</small>
+            </strong>
+          </div>
+
+          <button
+            type="button"
+            className="mushaf-page-step"
+            onClick={goToNextPage}
+            disabled={currentPage >= 604}
+            aria-label="الصفحة التالية"
+          >
+            <ChevronLeft size={18} />
+          </button>
+        </div>
+
+        <input
+          className="mushaf-page-range"
+          type="range"
+          min="1"
+          max="604"
+          step="1"
+          value={currentPage}
+          onChange={(event) => setCurrentPage(Number(event.target.value))}
+          aria-label="التنقل إلى صفحة محددة"
+          aria-valuetext={`الصفحة ${toArabicDigits(currentPage)} من ${toArabicDigits(604)}`}
+          style={{ '--mushaf-progress': `${readingProgress}%` } as React.CSSProperties}
+        />
+
+        <div className="mushaf-navigation-panel__labels">
+          <span>بداية المصحف</span>
+          <span>{toArabicDigits(readingProgress)}٪ مكتمل</span>
+          <span>نهاية المصحف</span>
+        </div>
+      </section>
+
+      {isPlaying && playingAyahGlobal !== null && (
+        <div className="mushaf-playing-bar" role="status" aria-live="polite">
+          <span className="mushaf-playing-bar__pulse"><Volume2 size={15} /></span>
+          <span>تلاوة مستمرة — الآية {toArabicDigits(activeAyah?.numberInSurah || 1)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              audioRef.current?.pause();
+              setIsPlaying(false);
+              setPlayingAyahGlobal(null);
+            }}
+            aria-label="إيقاف التلاوة"
+          >
+            <Pause size={16} />
+            <span>إيقاف</span>
+          </button>
+        </div>
+      )}
+
       <div className="mushaf-offline-note">
         <Download size={12} />
         <span>
-          النص مضمّن في التطبيق — يمكنك القراءة دون اتصال، أو تنزيل نسخة نصية.
+          نص القرآن وتخطيط صفحات المصحف محفوظان داخل التطبيق للقراءة دون اتصال.
         </span>
       </div>
 
@@ -939,28 +1062,7 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
           </div>
         </div>
 
-        {/* Discreet Side Page-Turn Buttons (Invisible edge tap areas for mobile) */}
-        <button
-          onClick={goToPrevPage}
-          disabled={currentPage <= 1}
-          className="absolute right-0 top-16 bottom-16 w-10 sm:w-12 flex items-center justify-start pr-1 opacity-0 hover:opacity-80 transition-opacity disabled:pointer-events-none cursor-pointer"
-          title="الصفحة السابقة"
-        >
-          <div className="p-1 rounded-full bg-black/60 text-[#C9A96A]">
-            <ChevronRight size={18} />
-          </div>
-        </button>
 
-        <button
-          onClick={goToNextPage}
-          disabled={currentPage >= 604}
-          className="absolute left-0 top-16 bottom-16 w-10 sm:w-12 flex items-center justify-end pl-1 opacity-0 hover:opacity-80 transition-opacity disabled:pointer-events-none cursor-pointer"
-          title="الصفحة التالية"
-        >
-          <div className="p-1 rounded-full bg-black/60 text-[#C9A96A]">
-            <ChevronLeft size={18} />
-          </div>
-        </button>
       </div>
 
       <QuranRadioSection />
