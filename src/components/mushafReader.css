@@ -458,6 +458,15 @@
   color: var(--mushaf-gold);
 }
 
+/* Recommended prostration: the ayah-end circle keeps its number but takes on
+   the page's gold accent, so the marker stays legible without adding ink. */
+.mushaf-ayah__marker.is-sajda {
+  border-color: var(--mushaf-gold);
+  color: var(--mushaf-gold);
+  background: var(--mushaf-marker-bg);
+  box-shadow: 0 0 0 1px var(--mushaf-gold-soft);
+}
+
 /* ------------------------------------------------------------------ */
 /* Footer                                                              */
 /* ------------------------------------------------------------------ */
