@@ -25,6 +25,14 @@ import { InstagramIcon, toArabicDigits } from './NeoDesignPrimitives';
 const INSTAGRAM_URL =
   'https://www.instagram.com/iammuhannd?jplx=eTdkejRqMnBmYXc2';
 
+/** Half-hour slots from 06:00 to 22:30 for the adhkar reminder pickers. */
+const TIME_OPTIONS = Array.from({ length: 34 }, (_, index) => {
+  const totalMinutes = 6 * 60 + index * 30;
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+});
+
 export const SettingsScreen = React.memo(function SettingsScreen() {
   const [selectedCity, setSelectedCity] = useState<string>(() => {
     return localStorage.getItem('mr1_pref_city') || 'cairo';
@@ -76,6 +84,25 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
       setNotificationPermission(permission);
     } catch {
       // The user agent may block the request outside a secure context.
+    }
+  };
+
+  const [testNotificationSent, setTestNotificationSent] = useState<boolean>(false);
+
+  const handleTestNotification = () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') {
+      void handleRequestNotifications();
+      return;
+    }
+    try {
+      new Notification('تنبيه تجريبي', {
+        body: 'بهذا الشكل يصلك التذكير قبل موعد الصلاة أو وقت الأذكار.',
+      });
+      setTestNotificationSent(true);
+      setTimeout(() => setTestNotificationSent(false), 2500);
+    } catch {
+      // The user agent may block notifications outside a secure context.
     }
   };
 
@@ -191,6 +218,101 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
         </div>
       </div>
 
+      {/* Group 2: Daily reminders */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-4 shadow-md">
+        <div className="flex items-center gap-2 pb-2 border-b border-white/10">
+          <Bell size={16} className="text-[#7E78D2]" />
+          <h3 className="font-bold text-sm sm:text-base text-[#F7F5F0]">
+            التنبيهات اليومية
+          </h3>
+        </div>
+
+        <div className="space-y-3.5">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-[#A9A297] font-bold">
+              تنبيه قبل موعد الصلاة:
+            </label>
+            <select
+              value={settings.prayerReminderMinutes}
+              onChange={(e) =>
+                setSettings((previous) => ({
+                  ...previous,
+                  prayerReminderMinutes: parseInt(e.target.value, 10) || 0,
+                }))
+              }
+              className="bg-black/40 text-[#F7F5F0] text-xs sm:text-sm font-bold rounded-2xl px-3.5 py-2.5 border border-white/10 outline-none cursor-pointer"
+            >
+              <option value={0}>بدون تنبيه</option>
+              <option value={5}>قبل ٥ دقائق</option>
+              <option value={10}>قبل ١٠ دقائق</option>
+              <option value={15}>قبل ١٥ دقيقة</option>
+              <option value={30}>قبل ٣٠ دقيقة</option>
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-[#A9A297] font-bold">
+              وقت أذكار الصباح:
+            </label>
+            <select
+              value={settings.azkarMorningTime}
+              onChange={(e) =>
+                setSettings((previous) => ({
+                  ...previous,
+                  azkarMorningTime: e.target.value,
+                }))
+              }
+              className="bg-black/40 text-[#F7F5F0] text-xs sm:text-sm font-bold rounded-2xl px-3.5 py-2.5 border border-white/10 outline-none cursor-pointer"
+            >
+              {TIME_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-[#A9A297] font-bold">
+              وقت أذكار المساء:
+            </label>
+            <select
+              value={settings.azkarEveningTime}
+              onChange={(e) =>
+                setSettings((previous) => ({
+                  ...previous,
+                  azkarEveningTime: e.target.value,
+                }))
+              }
+              className="bg-black/40 text-[#F7F5F0] text-xs sm:text-sm font-bold rounded-2xl px-3.5 py-2.5 border border-white/10 outline-none cursor-pointer"
+            >
+              {TIME_OPTIONS.map((time) => (
+                <option key={time} value={time}>
+                  {time}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                تذكير السبحة اليومي
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                تنبيه إذا لم تُكمل هدف التسبيحات
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.tasbihReminder}
+              onChange={() => toggleSetting('tasbihReminder')}
+              className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* Group 2: Quran & Reciter Settings */}
       <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-4 shadow-md">
         <div className="flex items-center gap-2 pb-2 border-b border-white/10">
@@ -253,6 +375,26 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
             </div>
           </div>
 
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-[#A9A297] font-bold">
+              حجم خط القرآن:
+            </label>
+            <select
+              value={settings.mushafTextSize}
+              onChange={(e) =>
+                setSettings((previous) => ({
+                  ...previous,
+                  mushafTextSize: parseInt(e.target.value, 10) || 2,
+                }))
+              }
+              className="bg-black/40 text-[#F7F5F0] text-xs sm:text-sm font-bold rounded-2xl px-3.5 py-2.5 border border-white/10 outline-none cursor-pointer"
+            >
+              <option value={1}>أصغر</option>
+              <option value={2}>عادي</option>
+              <option value={3}>أكبر</option>
+            </select>
+          </div>
+
           <div className="flex items-center justify-between pt-1">
             <div>
               <span className="block text-xs font-bold text-white">
@@ -312,6 +454,23 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
               type="checkbox"
               checked={settings.hapticVibration}
               onChange={() => toggleSetting('hapticVibration')}
+              className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                تقليل الحركة
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                إيقاف الرسوم المتحركة والانتقالات
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.reduceMotion}
+              onChange={() => toggleSetting('reduceMotion')}
               className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
             />
           </div>
@@ -435,16 +594,28 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
                       : 'غير مفعّلة'}
               </span>
             </div>
-            <button
-              onClick={handleRequestNotifications}
-              disabled={
-                notificationPermission === 'granted' ||
-                notificationPermission === 'unsupported'
-              }
-              className="px-3 py-1.5 rounded-xl bg-[#7E78D2] text-white text-xs font-bold hover:opacity-90 disabled:opacity-40 cursor-pointer"
-            >
-              {notificationPermission === 'granted' ? 'مفعّلة' : 'تفعيل'}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={handleRequestNotifications}
+                disabled={
+                  notificationPermission === 'granted' ||
+                  notificationPermission === 'unsupported'
+                }
+                className="px-3 py-1.5 rounded-xl bg-[#7E78D2] text-white text-xs font-bold hover:opacity-90 disabled:opacity-40 cursor-pointer"
+              >
+                {notificationPermission === 'granted' ? 'مفعّلة' : 'تفعيل'}
+              </button>
+              <button
+                onClick={handleTestNotification}
+                disabled={
+                  notificationPermission === 'unsupported' ||
+                  testNotificationSent
+                }
+                className="px-3 py-1.5 rounded-xl bg-[#1C1C1C] border border-white/10 text-[#E2CEAD] text-xs font-bold hover:border-[#7E78D2] disabled:opacity-40 cursor-pointer"
+              >
+                {testNotificationSent ? 'تم الإرسال' : 'تجربة'}
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center justify-between gap-3">
@@ -464,6 +635,23 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
               <SlidersHorizontal size={13} />
               <span>فتح الإعدادات</span>
             </button>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                تشغيل الأذان تلقائيًا
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                بدون الضغط على زر التشغيل عند فتح شاشة الأذان
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.autoPlayAdhan}
+              onChange={() => toggleSetting('autoPlayAdhan')}
+              className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
+            />
           </div>
 
           <p className="text-[10px] leading-relaxed text-[#A9A297]">

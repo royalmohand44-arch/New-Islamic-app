@@ -3,27 +3,10 @@
  * Kept local to this component so the rest of the app is untouched.
  */
 
-/* The authentic King Fahd Complex Uthmanic typesetting font (Hafs), which is
- * what the Madinah printed Mushaf is set in. Self-hosted so the page keeps the
- * printed Mushaf's letterforms and spacing without an external font request. */
-@font-face {
-  font-family: "KFGQPC HafsEx1";
-  src: url("/fonts/KFGQPC-HafsEx1-Uthmanic.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-
-/* Second reading face, selectable from the toolbar. Amiri Quran is wider than
- * the KFGQPC face (30.9em for the longest line versus 26.8em), so the exact-line
+/* Both faces are declared once, app-wide, in src/index.css (KFGQPC HafsEx1 for
+ * Quranic text, Amiri Quran for everything else). Amiri Quran is wider than the
+ * KFGQPC face (30.9em for the longest line versus 26.8em), so the exact-line
  * layout drops to 11.5px in that mode to keep every line inside the page. */
-@font-face {
-  font-family: "Amiri Quran";
-  src: url("/fonts/AmiriQuran.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
 
 .mushaf-reader {
   width: 100%;
@@ -399,13 +382,13 @@
 }
 
 .mushaf-reader--amiri .mushaf-layout__line {
-  font-size: clamp(8px, calc((100vw - 64px) / 34), 11.5px);
+  font-size: calc(clamp(8px, calc((100vw - 64px) / 34), 11.5px) * var(--mushaf-scale, 1));
 }
 
 .mushaf-layout__line {
   color: var(--mushaf-text);
   font-family: "KFGQPC HafsEx1", "Amiri Quran", "Amiri", serif;
-  font-size: clamp(8px, calc((100vw - 64px) / 32), 12px);
+  font-size: calc(clamp(8px, calc((100vw - 64px) / 32), 12px) * var(--mushaf-scale, 1));
   line-height: 1.95;
   letter-spacing: -0.005em;
   text-align: right;

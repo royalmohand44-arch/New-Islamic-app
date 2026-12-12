@@ -8,6 +8,8 @@ import {
   usePrayerTimes,
 } from './hooks/usePrayerTimes';
 import { useAdhanNotifications } from './hooks/useAdhanNotifications';
+import { useReminderNotifications } from './hooks/useReminderNotifications';
+import { getAppSetting } from './data/settings';
 import { AzkarAndTasbihSection } from './components/AzkarAndTasbihSection';
 import { HadithSection } from './components/HadithSection';
 import { HomeMobileScreen } from './components/HomeMobileScreen';
@@ -24,6 +26,12 @@ export function App() {
   const [showLesson, setShowLesson] = useState<boolean>(false);
   const prayer = usePrayerTimes();
   useAdhanNotifications(prayer.nextPrayer.name, prayer.nextPrayer.time);
+  useReminderNotifications({
+    prayerName: prayer.nextPrayer.name,
+    prayerTime: prayer.nextPrayer.time,
+  });
+  const autoPlayAdhan = getAppSetting('autoPlayAdhan');
+  const reduceMotion = getAppSetting('reduceMotion');
 
   // Adhan Fullscreen Modal State
   const [adhanModalOpen, setAdhanModalOpen] = useState<boolean>(false);
@@ -41,7 +49,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0F0F12] text-[#F7F5F0] selection:bg-[#7E78D2] selection:text-white">
+    <div className={`min-h-screen flex flex-col bg-[#0F0F12] text-[#F7F5F0] selection:bg-[#7E78D2] selection:text-white ${reduceMotion ? 'reduce-motion' : ''}`}>
       {/* Top Mobile Bar (Fixed, Sleek & Minimal) */}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#0F0F12]/85 border-b border-white/5">
         <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between">
@@ -152,6 +160,7 @@ export function App() {
         prayerName={adhanPrayerInfo.name}
         prayerTime={adhanPrayerInfo.time}
         cityName={prayer.selectedCity.label}
+        autoPlayAdhan={autoPlayAdhan}
         onOpenMushaf={() => {
           setAdhanModalOpen(false);
           setCurrentTab('mushaf');

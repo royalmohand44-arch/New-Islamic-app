@@ -140,6 +140,29 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
     return () => window.removeEventListener('mr1-app-settings-changed', syncTarget);
   }, []);
 
+  // A gentle nudge when the daily goal is still open late in the day.
+  useEffect(() => {
+    if (!getAppSetting('tasbihReminder')) return;
+    if (todayTasbihCount >= dailyGoal) return;
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    if (new Date().getHours() < 19) return;
+    const key = `mr1_tasbih_reminder_${new Date().toISOString().slice(0, 10)}`;
+    try {
+      if (localStorage.getItem(key) === 'sent') return;
+      localStorage.setItem(key, 'sent');
+    } catch {
+      return;
+    }
+    try {
+      new Notification('ذكّرني بالسبحة', {
+        body: `يتبقى ${Math.max(dailyGoal - todayTasbihCount, 0)} تسبيحة حتى هدف اليوم.`,
+      });
+    } catch {
+      // Notifications can be blocked by the browser.
+    }
+  }, [todayTasbihCount, dailyGoal]);
+
   useEffect(() => {
     let isMounted = true;
     const fetchAllAzkar = async () => {

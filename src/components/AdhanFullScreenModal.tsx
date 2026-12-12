@@ -24,6 +24,8 @@ interface AdhanFullScreenModalProps {
   prayerTime: string;
   cityName: string;
   onOpenMushaf?: () => void;
+  /** When false the adhan waits for the user to press play. */
+  autoPlayAdhan?: boolean;
 }
 
 export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
@@ -33,6 +35,7 @@ export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
   prayerTime,
   cityName,
   onOpenMushaf,
+  autoPlayAdhan = true,
 }) => {
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(false);
@@ -62,14 +65,18 @@ export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
       return;
     }
 
-    // Start playing Adhan audio when modal opens
+    // Start playing Adhan audio when modal opens, unless the user opted out.
     const audio = new Audio(ADHAN_AUDIO_URL);
     audioRef.current = audio;
-    audio.play().then(() => {
-      setIsPlaying(true);
-    }).catch(() => {
+    if (autoPlayAdhan) {
+      audio.play().then(() => {
+        setIsPlaying(true);
+      }).catch(() => {
+        setIsPlaying(false);
+      });
+    } else {
       setIsPlaying(false);
-    });
+    }
 
     audio.onended = () => {
       setIsPlaying(false);
@@ -82,7 +89,7 @@ export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
         audioRef.current.currentTime = 0;
       }
     };
-  }, [isOpen]);
+  }, [isOpen, autoPlayAdhan]);
 
   const togglePlay = () => {
     if (!audioRef.current) return;

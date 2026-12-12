@@ -25,6 +25,7 @@ import {
 } from '../data/islamicData';
 import { toArabicDigits } from './NeoDesignPrimitives';
 import { CHAPTER_INDEXES, CHAPTERS } from '../data/chapters';
+import { getAppSetting } from '../data/settings';
 import { QuranRadioSection } from './QuranRadioSection';
 import './mushafReader.css';
 
@@ -523,6 +524,9 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
   const juzNum = firstAyah?.juz || 1;
   const currentSurah = firstAyah?.surah.name || 'البقرة';
   const isDark = paperTheme === 'dark';
+  const mushafTextSize = getAppSetting('mushafTextSize');
+  const mushafScale =
+    mushafTextSize === 1 ? 0.9 : mushafTextSize === 3 ? 1.12 : 1;
 
   const ayahMap = useMemo(() => {
     const map = new Map<string, MushafAyah>();
@@ -654,6 +658,7 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
       className={`mushaf-reader ${
         mushafFont === 'amiri' ? 'mushaf-reader--amiri' : ''
       } ${isDark ? 'mushaf-page--dark' : 'mushaf-page--light'} relative min-h-[82vh] flex flex-col animate-fade-slide pb-20`}
+      style={{ '--mushaf-scale': mushafScale } as React.CSSProperties}
     >
       {/* Minimal page controls */}
       <div className="mushaf-toolbar">
