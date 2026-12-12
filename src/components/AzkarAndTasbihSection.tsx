@@ -379,7 +379,7 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
       : 0;
 
   return (
-    <div className="space-y-5 animate-fade-slide">
+    <div className="mr1-azkar-screen flex flex-col space-y-5 animate-fade-slide">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-7 neo-dark-card p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
