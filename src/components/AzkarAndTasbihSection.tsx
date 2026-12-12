@@ -8,6 +8,7 @@ import {
   Search,
   Volume2,
   Languages,
+  Heart,
 } from 'lucide-react';
 import { AzkarItem, FALLBACK_AZKAR } from '../data/islamicData';
 import { ASMA_UL_HUSNA } from '../data/asma-ul-husna';
@@ -24,6 +25,12 @@ import {
 } from './NeoDesignPrimitives';
 import { TasbihCounter } from './TasbihCounter';
 
+const getLocalDateKey = (date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection() {
   // The page renders only after the dataset resolves, so the list never swaps
   // underneath the reader (and counters keep their positions).
@@ -60,6 +67,15 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
     }
   });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [favoriteKeys, setFavoriteKeys] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('mr1_azkar_favorites') || '[]');
+      return Array.isArray(saved) ? saved.filter((value): value is string => typeof value === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState<boolean>(false);
 
   const [tasbihCount, setTasbihCount] = useState<number>(() => {
     const saved = localStorage.getItem('mr1_tasbih_total');
@@ -95,7 +111,7 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
       const saved = localStorage.getItem('mr1_tasbih_today');
       if (!saved) return 0;
       const parsed = JSON.parse(saved) as { date?: string; count?: number };
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalDateKey();
       return parsed.date === today && typeof parsed.count === 'number'
         ? parsed.count
         : 0;
@@ -121,6 +137,13 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
     }
   }, [countsDone]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('mr1_azkar_favorites', JSON.stringify(favoriteKeys));
+    } catch {
+      // Favorites remain usable for the current session.
+    }
+  }, [favoriteKeys]);
   // Mirror the translation toggle into the shared settings store so the
   // settings screen reflects the same choice.
   useEffect(() => {
@@ -157,7 +180,7 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
     if (typeof window === 'undefined' || !('Notification' in window)) return;
     if (Notification.permission !== 'granted') return;
     if (new Date().getHours() < 19) return;
-    const key = `mr1_tasbih_reminder_${new Date().toISOString().slice(0, 10)}`;
+    const key = `mr1_tasbih_reminder_${getLocalDateKey()}`;
     try {
       if (localStorage.getItem(key) === 'sent') return;
       localStorage.setItem(key, 'sent');
@@ -316,7 +339,7 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
       localStorage.setItem(
         'mr1_tasbih_today',
         JSON.stringify({
-          date: new Date().toISOString().slice(0, 10),
+          date: getLocalDateKey(),
           count: todayTasbihCount,
         })
       );
@@ -326,6 +349,8 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
   }, [todayTasbihCount]);
 
   const currentItems = (azkarData[activeCategory] || []).filter((item) => {
+    const favoriteKey = `${activeCategory}::${item.content}`;
+    if (showFavoritesOnly && !favoriteKeys.includes(favoriteKey)) return false;
     const query = searchQuery.trim();
     if (!query) return true;
     return (
@@ -334,6 +359,14 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
       (item.translation || '').toLowerCase().includes(query.toLowerCase())
     );
   });
+
+  const toggleFavorite = (favoriteKey: string) => {
+    setFavoriteKeys((current) =>
+      current.includes(favoriteKey)
+        ? current.filter((key) => key !== favoriteKey)
+        : [...current, favoriteKey]
+    );
+  };
 
   const vibrate = (pattern = 10) => {
     if (!getAppSetting('hapticVibration')) return;
@@ -360,16 +393,18 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
   const handleResetCategory = () => {
     setCountsDone((prev) => {
       const next = { ...prev };
-      currentItems.forEach((_, idx) => {
-        delete next[`${activeCategory}-${idx}`];
+      currentItems.forEach((item) => {
+        const originalIndex = (azkarData[activeCategory] || []).indexOf(item);
+        delete next[`${activeCategory}-${originalIndex}`];
       });
       return next;
     });
   };
 
-  const completedInCategory = currentItems.filter((item, idx) => {
+  const completedInCategory = currentItems.filter((item) => {
+    const originalIndex = (azkarData[activeCategory] || []).indexOf(item);
     const target = Math.max(1, parseInt(item.count, 10) || 1);
-    const done = countsDone[`${activeCategory}-${idx}`] || 0;
+    const done = countsDone[`${activeCategory}-${originalIndex}`] || 0;
     return done >= target;
   }).length;
 
@@ -410,6 +445,15 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
               >
                 <Languages size={12} />
                 <span>الترجمة</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFavoritesOnly((value) => !value)}
+                aria-pressed={showFavoritesOnly}
+                className={`mr1-favorites-filter ${showFavoritesOnly ? 'is-active' : ''}`}
+              >
+                <Heart size={12} fill={showFavoritesOnly ? 'currentColor' : 'none'} />
+                <span>المفضلة ({toArabicDigits(favoriteKeys.length)})</span>
               </button>
             </div>
           </div>
@@ -539,7 +583,10 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {currentItems.map((item, idx) => {
-            const itemKey = `${activeCategory}-${idx}`;
+            const originalIndex = (azkarData[activeCategory] || []).indexOf(item);
+            const itemKey = `${activeCategory}-${originalIndex}`;
+            const favoriteKey = `${activeCategory}::${item.content}`;
+            const isFavorite = favoriteKeys.includes(favoriteKey);
             const targetCount = Math.max(1, parseInt(item.count, 10) || 1);
             const currentCount = countsDone[itemKey] || 0;
             const isDone = currentCount >= targetCount;
@@ -566,6 +613,16 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
                   </div>
 
                   <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); toggleFavorite(favoriteKey); }}
+                      aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+                      aria-pressed={isFavorite}
+                      title={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+                      className={`mr1-favorite-button ${isFavorite ? 'is-active' : ''}`}
+                    >
+                      <Heart size={14} fill={isFavorite ? 'currentColor' : 'none'} />
+                    </button>
                     {item.audioUrl && (
                       <button
                         onClick={(e) => {
