@@ -100,6 +100,11 @@ export function usePrayerTimes() {
   });
 
   const fetchTimings = async (cityObj: CityOption) => {
+    try {
+      localStorage.setItem('mr1_pref_city', cityObj.city);
+    } catch {
+      // Keep city selection usable if browser storage is disabled.
+    }
     const cached = loadCachedPrayerTimes(cityObj);
     if (cached?.timings) setTimings(cached.timings);
     if (cached?.hijri) setHijri(cached.hijri);
