@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MapPin,
   Compass,
@@ -9,6 +9,8 @@ import {
   Sunset,
   Moon,
   Sparkles,
+  CheckCircle2,
+  Circle,
 } from 'lucide-react';
 import { ARAB_CITIES } from '../data/islamicData';
 import {
@@ -24,6 +26,34 @@ import {
   usePrayerTimes,
 } from '../hooks/usePrayerTimes';
 
+const getPrayerLogDate = (date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const TRACKED_PRAYERS = [
+  { key: 'Fajr', label: 'الفجر' },
+  { key: 'Dhuhr', label: 'الظهر' },
+  { key: 'Asr', label: 'العصر' },
+  { key: 'Maghrib', label: 'المغرب' },
+  { key: 'Isha', label: 'العشاء' },
+] as const;
+
+const loadPrayerLog = (date: string): string[] => {
+  try {
+    const raw = localStorage.getItem('mr1_prayer_log');
+    if (!raw) return [];
+    const saved = JSON.parse(raw) as { date?: string; completed?: unknown };
+    if (saved.date !== date || !Array.isArray(saved.completed)) return [];
+    return saved.completed.filter((key): key is string =>
+      TRACKED_PRAYERS.some((prayer) => prayer.key === key)
+    );
+  } catch {
+    return [];
+  }
+};
 interface PrayerTimesSectionProps {
   onOpenAdhanModal?: (prayerName: string, prayerTime: string) => void;
   prayer: ReturnType<typeof usePrayerTimes>;
@@ -33,6 +63,45 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
   onOpenAdhanModal,
   prayer,
 }) => {
+  const [prayerLogDate, setPrayerLogDate] = useState<string>(getPrayerLogDate);
+  const [completedPrayers, setCompletedPrayers] = useState<string[]>(() =>
+    loadPrayerLog(getPrayerLogDate())
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('mr1_prayer_log', JSON.stringify({
+        date: prayerLogDate,
+        completed: completedPrayers,
+      }));
+    } catch {
+      // Prayer tracking remains usable without persistent storage.
+    }
+  }, [prayerLogDate, completedPrayers]);
+
+  useEffect(() => {
+    const refreshDay = () => {
+      const today = getPrayerLogDate();
+      if (today !== prayerLogDate) {
+        setPrayerLogDate(today);
+        setCompletedPrayers(loadPrayerLog(today));
+      }
+    };
+    const interval = window.setInterval(refreshDay, 60000);
+    window.addEventListener('focus', refreshDay);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshDay);
+    };
+  }, [prayerLogDate]);
+
+  const togglePrayerCompletion = (key: string) => {
+    setCompletedPrayers((current) =>
+      current.includes(key)
+        ? current.filter((item) => item !== key)
+        : [...current, key]
+    );
+  };
   const {
     selectedCity,
     setSelectedCity,
@@ -226,6 +295,34 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Daily prayer completion tracker */}
+      <section className="mr1-prayer-tracker rounded-3xl border p-4 sm:p-5 space-y-4" aria-label="سجل الصلوات اليومي">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-[#E3C574]">سجل صلوات اليوم</h3>
+            <p className="mt-1 text-xs text-[#9AAEB0]">علّم الصلاة بعد أدائها لتتابع إنجازك اليومي.</p>
+          </div>
+          <div className="mr1-prayer-tracker__score">
+            {toArabicDigits(completedPrayers.length)} / {toArabicDigits(TRACKED_PRAYERS.length)}
+          </div>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-black/25 p-0.5">
+          <div className="h-full rounded-full bg-[#DDBB69] transition-all duration-300" style={{ width: `${(completedPrayers.length / TRACKED_PRAYERS.length) * 100}%` }} />
+        </div>
+        <div className="grid grid-cols-5 gap-2">
+          {TRACKED_PRAYERS.map((tracked) => {
+            const isComplete = completedPrayers.includes(tracked.key);
+            return (
+              <button key={tracked.key} type="button" onClick={() => togglePrayerCompletion(tracked.key)} aria-pressed={isComplete} aria-label={`${tracked.label}: ${isComplete ? 'تمت' : 'لم تتم بعد'}`} className={`mr1-prayer-check ${isComplete ? 'is-complete' : ''}`}>
+                {isComplete ? <CheckCircle2 size={21} /> : <Circle size={21} />}
+                <span>{tracked.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-[10px] text-[#9AAEB0]">يُحفظ السجل على هذا الجهاز ويتجدد تلقائيًا مع بداية يوم جديد.</p>
+      </section>
 
       {/* Wave Curve */}
       <div className="neo-dark-card p-4 sm:p-5 space-y-4">
