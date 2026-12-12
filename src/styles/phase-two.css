@@ -595,3 +595,35 @@ button {
 @media (max-width: 360px) {
   .mr1-network-pill { padding-inline: 7px; font-size: 9px; }
 }
+
+
+/* طاعة identity in the compact mobile app header */
+.mr1-brand-wordmark {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  min-width: 76px;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--mr1-gold-bright);
+  text-align: right;
+  cursor: pointer;
+}
+.mr1-brand-wordmark span {
+  font-family: 'Amiri Quran', 'KFGQPC HafsEx1', serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .015em;
+}
+.mr1-brand-wordmark small {
+  margin-top: 4px;
+  color: var(--mr1-muted);
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
