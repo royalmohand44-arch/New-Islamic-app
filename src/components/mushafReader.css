@@ -112,6 +112,13 @@
   pointer-events: none;
 }
 
+@media (max-width: 480px) {
+  .mushaf-layout {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
 @media (max-width: 360px) {
   .mushaf-button span {
     display: none;
@@ -332,6 +339,41 @@
   user-select: text;
 }
 
+/* Exact Madinah Mushaf line layout (positions from mushaf-lines.json) */
+.mushaf-layout {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 27px 8px;
+}
+
+.mushaf-layout__line {
+  color: var(--mushaf-text);
+  font-family: "Amiri Quran", "Amiri", serif;
+  font-size: clamp(7px, calc((100vw - 64px) / 42), 9.5px);
+  line-height: 1.95;
+  letter-spacing: -0.005em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mushaf-layout__segment {
+  white-space: pre;
+  margin-left: 0.16em;
+}
+
+.mushaf-layout__segment:last-child {
+  margin-left: 0;
+}
+
+.mushaf-layout__text {
+  white-space: pre;
+}
+
+.mushaf-layout__blank {
+  height: 0.55em;
+  line-height: 1;
+}
+
 .mushaf-ayah {
   border-radius: 2px;
   cursor: pointer;
@@ -358,7 +400,7 @@
   justify-content: center;
   width: 1.55em;
   height: 1.55em;
-  margin-left: 0.34em;
+  margin-right: 0.34em;
   border: 1px solid var(--mushaf-marker-border);
   border-radius: 50%;
   background: var(--mushaf-marker-bg);
