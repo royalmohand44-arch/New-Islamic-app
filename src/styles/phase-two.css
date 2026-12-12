@@ -571,3 +571,27 @@ button {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Phase 3 — network state and daily-use controls */
+.mr1-network-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid rgba(221,187,105,.18);
+  border-radius: 999px;
+  background: rgba(14,35,41,.7);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mr1-network-pill.is-online { color: #A9C9B0; }
+.mr1-network-pill.is-offline {
+  border-color: rgba(221,187,105,.38);
+  color: #E8CC82;
+}
+@media (max-width: 360px) {
+  .mr1-network-pill { padding-inline: 7px; font-size: 9px; }
+}
