@@ -36,9 +36,20 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
   const [showTranslation, setShowTranslation] = useState<boolean>(() =>
     getAppSetting('showAzkarTranslation')
   );
-  const [randomAsma, setRandomAsma] = useState(() =>
-    ASMA_UL_HUSNA[Math.floor(Math.random() * ASMA_UL_HUSNA.length)]
-  );
+  // Names of Allah are walked in order — never shuffled — so repeated visits
+  // keep a stable, readable sequence. The saved cursor resumes where left off.
+  const [asmaIndex, setAsmaIndex] = useState<number>(() => {
+    try {
+      const saved = parseInt(localStorage.getItem('mr1_asma_index') ?? '', 10);
+      if (Number.isFinite(saved) && saved >= 0 && saved < ASMA_UL_HUSNA.length) {
+        return saved;
+      }
+    } catch {
+      // Ignore storage failures and start from the first name.
+    }
+    return 0;
+  });
+  const currentAsma = ASMA_UL_HUSNA[asmaIndex];
 
   const [countsDone, setCountsDone] = useState<Record<string, number>>(() => {
     try {
@@ -672,22 +683,31 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
             أسماء الله الحسنى
           </h2>
         </div>
-        <button
-          onClick={() =>
-            setRandomAsma(
-              ASMA_UL_HUSNA[Math.floor(Math.random() * ASMA_UL_HUSNA.length)]
-            )
-          }
-          className="px-3 py-1.5 rounded-lg bg-[#1C1C1C] border border-[#C5B091]/30 text-xs font-bold text-[#E2CEAD] hover:border-[#7E78D2] cursor-pointer"
-        >
-          اسم آخر
-        </button>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold text-[#A9A297]">
+            {toArabicDigits(asmaIndex + 1)} / {toArabicDigits(ASMA_UL_HUSNA.length)}
+          </span>
+          <button
+            onClick={() => {
+              const next = (asmaIndex + 1) % ASMA_UL_HUSNA.length;
+              setAsmaIndex(next);
+              try {
+                localStorage.setItem('mr1_asma_index', String(next));
+              } catch {
+                // Persisting the cursor is best-effort.
+              }
+            }}
+            className="px-3 py-1.5 rounded-lg bg-[#1C1C1C] border border-[#C5B091]/30 text-xs font-bold text-[#E2CEAD] hover:border-[#7E78D2] cursor-pointer"
+          >
+            الاسم التالي
+          </button>
+        </div>
       </div>
       <p className="font-quran text-2xl sm:text-3xl leading-relaxed text-center text-[#E2CEAD]">
-        {randomAsma.name}
+        {currentAsma.name}
       </p>
       <p className="text-xs sm:text-sm leading-relaxed text-right text-[#D8D2C8]">
-        {randomAsma.meaning}
+        {currentAsma.meaning}
       </p>
     </div>
   </div>
