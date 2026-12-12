@@ -1,0 +1,29 @@
+Amiri Quran (self-hosted)
+==========================
+
+File shipped with this app:
+  public/fonts/AmiriQuran.ttf
+
+Family name (from the font's name table):
+  Amiri Quran (Copyright (c) 2010, 2012, Khaled Hosny, with Reserved Font Name
+  "Amiri")
+
+License
+-------
+SIL Open Font License, Version 1.1
+  https://scripts.sil.org/OFL
+The full licence text is embedded in the font's name table (name IDs 13 and 14),
+as required when redistributing an OFL font. The file is shipped unmodified.
+
+Origin
+------
+The copy is the "Amiri Quran" TTF distributed with the Mostaqem Android client
+(https://github.com/Mostaqem/mostaqem_android), folder app/src/main/res/font/.
+
+Purpose
+-------
+Optional second reading face for the Mushaf reader. The page defaults to the
+King Fahd Complex Uthmanic face (public/fonts/KFGQPC-HafsEx1-Uthmanic.otf);
+the reader's toolbar can switch to Amiri Quran, which is wider, so the
+exact-line layout uses a slightly smaller size in that mode (see
+mushafReader.css).

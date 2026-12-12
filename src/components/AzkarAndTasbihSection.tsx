@@ -7,6 +7,7 @@ import {
   Check,
   Search,
   Volume2,
+  Languages,
 } from 'lucide-react';
 import { AzkarItem, FALLBACK_AZKAR } from '../data/islamicData';
 import { ASMA_UL_HUSNA } from '../data/asma-ul-husna';
@@ -27,6 +28,13 @@ export const AzkarAndTasbihSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('أذكار الصباح');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loadingApi, setLoadingApi] = useState<boolean>(false);
+  const [showTranslation, setShowTranslation] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('mr1_azkar_translation') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [randomAsma, setRandomAsma] = useState(() =>
     ASMA_UL_HUSNA[Math.floor(Math.random() * ASMA_UL_HUSNA.length)]
   );
@@ -56,12 +64,39 @@ export const AzkarAndTasbihSection: React.FC = () => {
     const fetchAllAzkar = async () => {
       setLoadingApi(true);
       try {
-        const res = await fetch('/data/adhkar.json');
+        const [res, enResponse] = await Promise.all([
+          fetch('/data/adhkar.json'),
+          fetch('/data/adhkar-en.json').catch(() => null),
+        ]);
         if (!res.ok) throw new Error('Azkar fetch error');
         const json = await res.json();
+
+        // English renderings ship as a parallel file with the same category and
+        // item ordering; anything missing simply stays Arabic-only.
+        const translations: Record<string, string> = {};
+        if (enResponse && enResponse.ok) {
+          try {
+            const enData = await enResponse.json();
+            enData.forEach((enCategory: any, index: number) => {
+              if (!Array.isArray(enCategory?.array)) return;
+              enCategory.array.forEach((enItem: any) => {
+                if (
+                  enItem &&
+                  typeof enItem.text === 'string' &&
+                  enItem.text.trim()
+                ) {
+                  translations[`${index}|${enItem.id}`] = enItem.text;
+                }
+              });
+            });
+          } catch {
+            // Fall back to Arabic-only rendering.
+          }
+        }
+
         const local: Record<string, AzkarItem[]> = {};
 
-        json.forEach((entry: any) => {
+        json.forEach((entry: any, categoryIndex: number) => {
           if (!entry || !Array.isArray(entry.array)) return;
           const category = entry.category || 'أذكار';
           const items = entry.array
@@ -77,6 +112,7 @@ export const AzkarAndTasbihSection: React.FC = () => {
               description: category,
               reference: '',
               content: item.text.replace(/\n/g, ' ').trim(),
+              translation: translations[`${categoryIndex}|${item.id}`],
               audioUrl:
                 typeof item.audio === 'string' && item.audio.startsWith('http')
                   ? item.audio
@@ -114,12 +150,15 @@ export const AzkarAndTasbihSection: React.FC = () => {
     localStorage.setItem('mr1_tasbih_total', String(tasbihCount));
   }, [tasbihCount]);
 
-  const currentItems = (azkarData[activeCategory] || []).filter(
-    (item) =>
-      !searchQuery.trim() ||
-      item.content.includes(searchQuery.trim()) ||
-      item.description.includes(searchQuery.trim())
-  );
+  const currentItems = (azkarData[activeCategory] || []).filter((item) => {
+    const query = searchQuery.trim();
+    if (!query) return true;
+    return (
+      item.content.includes(query) ||
+      item.description.includes(query) ||
+      (item.translation || '').toLowerCase().includes(query.toLowerCase())
+    );
+  });
 
   const handleTapDhikr = (key: string, targetCount: number) => {
     setCountsDone((prev) => {
@@ -162,13 +201,36 @@ export const AzkarAndTasbihSection: React.FC = () => {
               </h2>
             </div>
 
-            <button
-              onClick={handleResetCategory}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C1C] border border-[#C5B091]/30 text-xs font-bold text-[#E2CEAD] hover:border-[#7E78D2] cursor-pointer"
-            >
-              <RotateCcw size={12} />
-              <span>إعادة العداد</span>
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={handleResetCategory}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C1C] border border-[#C5B091]/30 text-xs font-bold text-[#E2CEAD] hover:border-[#7E78D2] cursor-pointer"
+              >
+                <RotateCcw size={12} />
+                <span>إعادة العداد</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  const next = !showTranslation;
+                  setShowTranslation(next);
+                  try {
+                    localStorage.setItem('mr1_azkar_translation', next ? 'true' : 'false');
+                  } catch {
+                    // Storage can be unavailable in private contexts.
+                  }
+                }}
+                aria-pressed={showTranslation}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
+                  showTranslation
+                    ? 'bg-[#7E78D2] text-white border-[#7E78D2]'
+                    : 'bg-[#1C1C1C] border-[#C5B091]/30 text-[#E2CEAD] hover:border-[#7E78D2]'
+                }`}
+              >
+                <Languages size={12} />
+                <span>الترجمة</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -367,6 +429,12 @@ export const AzkarAndTasbihSection: React.FC = () => {
                 <p className="font-quran text-lg sm:text-xl leading-[2] text-right">
                   {item.content}
                 </p>
+
+                {showTranslation && item.translation && (
+                  <p className="text-[11px] leading-relaxed opacity-80" lang="en">
+                    {item.translation}
+                  </p>
+                )}
 
                 {item.description && (
                   <div className="text-xs leading-relaxed opacity-90">

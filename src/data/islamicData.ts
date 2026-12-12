@@ -165,6 +165,8 @@ export interface AzkarItem {
   description: string;
   reference: string;
   content: string;
+  /** Optional non-Arabic rendering of the same dhikr (English in the shipped data). */
+  translation?: string;
   audioUrl?: string;
 }
 

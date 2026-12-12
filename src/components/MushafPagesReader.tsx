@@ -15,6 +15,7 @@ import {
   Moon,
   Sun,
   LayoutGrid,
+  Type,
 } from 'lucide-react';
 import {
   SURAHS_META,
@@ -40,6 +41,8 @@ interface MushafAyah {
     numberOfAyahs: number;
   };
 }
+
+type MushafFont = 'uthmani' | 'amiri';
 
 type MushafSegment = any[];
 type MushafRow = MushafSegment[];
@@ -131,6 +134,14 @@ export const MushafPagesReader: React.FC = () => {
   const [paperTheme, setPaperTheme] = useState<'dark' | 'parchment'>(() => {
     const saved = localStorage.getItem('mr1_mushaf_theme');
     return (saved as 'dark' | 'parchment') || 'dark'; // Dark theme matching the user's reference photo
+  });
+
+  const [mushafFont, setMushafFont] = useState<MushafFont>(() => {
+    // KFGQPC is the printed Mushaf's own typeface; Amiri Quran is the
+    // alternative many readers prefer.
+    return localStorage.getItem('mr1_mushaf_font') === 'amiri'
+      ? 'amiri'
+      : 'uthmani';
   });
 
   const [bookmarkedPage, setBookmarkedPage] = useState<number>(() => {
@@ -539,8 +550,8 @@ export const MushafPagesReader: React.FC = () => {
   return (
     <div
       className={`mushaf-reader ${
-        isDark ? 'mushaf-page--dark' : 'mushaf-page--light'
-      } relative min-h-[82vh] flex flex-col animate-fade-slide pb-20`}
+        mushafFont === 'amiri' ? 'mushaf-reader--amiri' : ''
+      } ${isDark ? 'mushaf-page--dark' : 'mushaf-page--light'} relative min-h-[82vh] flex flex-col animate-fade-slide pb-20`}
     >
       {/* Minimal page controls */}
       <div className="mushaf-toolbar">
@@ -574,6 +585,23 @@ export const MushafPagesReader: React.FC = () => {
         </div>
 
         <div className="mushaf-toolbar__group">
+          <button
+            onClick={() =>
+              setMushafFont((current) =>
+                current === 'uthmani' ? 'amiri' : 'uthmani'
+              )
+            }
+            className="mushaf-icon-button"
+            title={
+              mushafFont === 'uthmani'
+                ? 'خط المصحف (KFGQPC) — اضغط للتبديل إلى أميري'
+                : 'أميري — اضغط للتبديل إلى خط المصحف'
+            }
+            aria-label="تبديل خط المصحف"
+          >
+            <Type size={15} />
+          </button>
+
           <button
             onClick={() =>
               setPaperTheme((t) => (t === 'dark' ? 'parchment' : 'dark'))
