@@ -22,22 +22,22 @@
 
 @layer base {
   :root {
-    --sand-bg: #E2CEAD;
+    --sand-bg: #E3C574;
     --sand-light: #EFE3CE;
-    --sand-border: #C5B091;
-    --charcoal-bg: #1C1C1C;
-    --charcoal-card: #242424;
-    --cream-window: #F9F6F0;
-    --periwinkle: #7E78D2;
-    --highlighter: #DEC79B;
+    --sand-border: #CFAE61;
+    --charcoal-bg: #10252B;
+    --charcoal-card: #173138;
+    --cream-window: #F5F1E7;
+    --periwinkle: #A9823B;
+    --highlighter: #DDBB69;
   }
 
   body {
     /* Amiri Quran carries the interface; KFGQPC HafsEx1 stays in the chain so
        Arabic-Indic digits (which Amiri lacks) resolve to a Quranic face. */
     font-family: 'Amiri Quran', 'KFGQPC HafsEx1', 'IBM Plex Sans Arabic', sans-serif;
-    background-color: #1C1C1C;
-    color: #F7F5F0;
+    background-color: #10252B;
+    color: #F3F0E8;
     direction: rtl;
   }
 }
@@ -62,7 +62,7 @@
 
 /* Warm Sand Architectural Grid from Reference Image */
 .sand-grid-bg {
-  background-color: #E2CEAD;
+  background-color: #E3C574;
   background-image: 
     linear-gradient(to right, rgba(255, 255, 255, 0.38) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.38) 1px, transparent 1px);
@@ -71,7 +71,7 @@
 
 /* Subtle Dark Grid for Obsidian Workspace */
 .dark-grid-bg {
-  background-color: #1C1C1C;
+  background-color: #10252B;
   background-image: 
     linear-gradient(to right, rgba(226, 206, 173, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(226, 206, 173, 0.04) 1px, transparent 1px);
@@ -80,42 +80,42 @@
 
 /* Speckled Torn Paper Texture */
 .speckled-paper {
-  background-color: #F6F4EF;
+  background-color: #F3F0E7;
   background-image: radial-gradient( rgba(28, 28, 28, 0.18) 0.85px, transparent 0.85px ),
-                    radial-gradient( rgba(28, 28, 28, 0.10) 0.65px, #F6F4EF 0.65px );
+                    radial-gradient( rgba(28, 28, 28, 0.10) 0.65px, #F3F0E7 0.65px );
   background-size: 22px 22px;
   background-position: 0 0, 11px 11px;
 }
 
 /* Marker Highlight Effect */
 .marker-highlight {
-  background: linear-gradient(180deg, transparent 15%, #DEC79B 15%, #DEC79B 90%, transparent 90%);
+  background: linear-gradient(180deg, transparent 15%, #DDBB69 15%, #DDBB69 90%, transparent 90%);
   padding: 0 0.35rem;
   border-radius: 3px;
   font-weight: 600;
-  color: #1C1C1C;
+  color: #10252B;
 }
 
 .marker-highlight-dark {
   background-color: rgba(226, 206, 173, 0.18);
-  border-bottom: 2px solid #E2CEAD;
+  border-bottom: 2px solid #E3C574;
   padding: 0 0.35rem;
   border-radius: 3px;
-  color: #E2CEAD;
+  color: #E3C574;
 }
 
 /* Classic Retro Window Card */
 .neo-window-card {
-  background-color: #F9F6F0;
+  background-color: #F5F1E7;
   color: #1E1E1E;
-  border: 2px solid #C5B091;
+  border: 2px solid #CFAE61;
   border-radius: 14px;
   box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.45);
 }
 
 .neo-dark-card {
-  background-color: #242424;
-  color: #F7F5F0;
+  background-color: #173138;
+  color: #F3F0E8;
   border: 1.5px solid rgba(197, 176, 145, 0.28);
   border-radius: 14px;
   box-shadow: 0 8px 22px -5px rgba(0, 0, 0, 0.35);
@@ -131,7 +131,7 @@
 }
 
 .mushaf-page-dark {
-  background-color: #1E1E22;
+  background-color: #10252B;
   background-image: radial-gradient(at 50% 50%, rgba(126, 120, 210, 0.07) 0%, transparent 75%);
   color: #F3EFE6;
 }
@@ -205,15 +205,15 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #1C1C1C;
+  background: #10252B;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3D3934;
+  background: #42565A;
   border-radius: 9999px;
-  border: 2px solid #1C1C1C;
+  border: 2px solid #10252B;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7E78D2;
+  background: #A9823B;
 }
 
 /* Accessibility: when the user turns motion off, animations collapse to a
@@ -225,4 +225,99 @@
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+
+/* MR1 teal-and-gold mobile design system */
+:root {
+  --mr1-night: #091519;
+  --mr1-deep: #10252B;
+  --mr1-card: #122A31;
+  --mr1-card-raised: #173138;
+  --mr1-gold: #DDBB69;
+  --mr1-gold-soft: #E3C574;
+  --mr1-muted: #9AAEB0;
+  --mr1-ivory: #F3F0E8;
+}
+html { scroll-behavior: smooth; background: var(--mr1-night); }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(211,178,96,.075), transparent 30rem),
+    radial-gradient(ellipse at 4% 50%, rgba(35,91,88,.12), transparent 32rem),
+    var(--mr1-night);
+  color: var(--mr1-ivory);
+}
+#root { min-height: 100vh; background: transparent; }
+
+.mr1-topbar {
+  background: rgba(9,21,25,.92);
+  border-bottom: 1px solid rgba(221,187,105,.13);
+  box-shadow: 0 8px 28px rgba(0,0,0,.13);
+}
+.mr1-brand-button, .mr1-icon-button {
+  display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center;
+  border: 1px solid rgba(221,187,105,.2); border-radius: 9999px;
+  background: rgba(18,42,49,.78); color: var(--mr1-ivory);
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.mr1-brand-button:hover, .mr1-icon-button:hover {
+  background: rgba(221,187,105,.12); border-color: rgba(221,187,105,.55); transform: translateY(-1px);
+}
+.mr1-page-title { font-family: 'Amiri Quran','KFGQPC HafsEx1',serif; white-space: nowrap; }
+
+.mr1-bottom-shell { padding-bottom: max(.55rem, env(safe-area-inset-bottom)); }
+.mr1-bottom-nav {
+  min-height: 78px; border: 1px solid rgba(221,187,105,.23); border-radius: 9999px;
+  background: rgba(15,37,43,.95);
+  box-shadow: 0 12px 38px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.035);
+  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+}
+.mr1-nav-item {
+  flex: 1 1 0; min-width: 0; min-height: 64px; padding: .45rem .15rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
+  border: 0; border-radius: 9999px; background: transparent; color: #91A4A7; cursor: pointer;
+  transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+.mr1-nav-item:active { transform: scale(.96); }
+.mr1-nav-icon { display: flex; align-items: center; justify-content: center; }
+.mr1-nav-label { font-size: .72rem; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.mr1-nav-item--active { background: #DDBB69; color: #10252B; box-shadow: 0 5px 18px rgba(221,187,105,.2); }
+
+.mr1-prayer-hero { isolation: isolate; border-color: rgba(221,187,105,.25); background: linear-gradient(145deg,#122A31,#091519); }
+.mr1-prayer-hero > img { filter: brightness(.5) saturate(.72) contrast(1.08); }
+.mr1-prayer-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 78% 22%,rgba(227,197,116,.16),transparent 8rem),
+    linear-gradient(180deg,rgba(9,21,25,.1),rgba(9,21,25,.88));
+}
+.mr1-prayer-hero > div { z-index: 1; }
+
+/* Translate the existing component palette without changing feature behavior. */
+[class*="bg-[#0F0F12]"] { background-color:#091519 !important; }
+[class*="bg-[#17171C]"],[class*="bg-[#1A1B22]"] { background-color:#122A31 !important; }
+[class*="bg-[#1C1C1C]"],[class*="bg-[#1E1E22]"],[class*="bg-[#242424]"] { background-color:#10252B !important; }
+[class*="bg-[#212622]"] { background-color:#17352F !important; }
+[class*="text-[#7E78D2]"],[class*="text-[#9B5DE5]"] { color:#DDBB69 !important; }
+[class*="text-[#E2CEAD]"],[class*="text-[#DEC79B]"] { color:#E3C574 !important; }
+[class*="text-[#A9A297]"],[class*="text-[#9E988E]"] { color:#9AAEB0 !important; }
+[class*="text-[#F7F5F0]"],[class*="text-[#E7E2D8]"] { color:#F3F0E8 !important; }
+[class*="border-[#7E78D2]"],[class*="border-[#C5B091]"],[class*="border-[#D5C3A6]"] { border-color:rgba(221,187,105,.36) !important; }
+[class*="accent-[#7E78D2]"] { accent-color:#DDBB69 !important; }
+[class*="from-[#7E78D2]"] {
+  --tw-gradient-from:#967536 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to:rgb(150 117 54 / 0) var(--tw-gradient-to-position) !important;
+}
+[class*="to-[#9B5DE5]"] { --tw-gradient-to:#88692F var(--tw-gradient-to-position) !important; }
+.neo-dark-card { background:#122A31; border-color:rgba(221,187,105,.22); }
+.neo-window-card { background:#122A31; color:#F3F0E8; border:1px solid rgba(221,187,105,.3); }
+.neo-window-card > div:first-child { background:#173138 !important; border-color:rgba(221,187,105,.22) !important; }
+.neo-window-card h3 { color:#E3C574 !important; }
+select, input, textarea { accent-color:#DDBB69; }
+::-webkit-scrollbar-track { background:#091519; }
+::-webkit-scrollbar-thumb { background:#53676A; border-color:#091519; }
+@media (max-width:380px) {
+  .mr1-nav-label { font-size:.65rem; }
+  .mr1-nav-item { min-height:60px; }
+  .mr1-bottom-nav { min-height:72px; padding:.35rem; }
 }

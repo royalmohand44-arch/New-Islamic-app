@@ -1,14 +1,14 @@
 /* Shared design tokens. One definition point for palette, radii and type. */
-:root {
-  --mr1-accent: #7E78D2;
+:root {\n  --mr1-night: #091519;\n  --mr1-deep: #10252B;\n  --mr1-card: #122A31;\n  --mr1-gold: #DDBB69;
+  --mr1-accent: #A9823B;
   --mr1-accent-soft: rgba(126, 120, 210, 0.15);
-  --mr1-ink: #1C1C1C;
-  --mr1-paper: #F2EBDD;
-  --mr1-paper-soft: #F9F6F0;
-  --mr1-text: #F7F5F0;
-  --mr1-text-muted: #A9A297;
-  --mr1-sand: #E2CEAD;
-  --mr1-border: #C5B091;
+  --mr1-ink: #10252B;
+  --mr1-paper: #F0E9D9;
+  --mr1-paper-soft: #F5F1E7;
+  --mr1-text: #F3F0E8;
+  --mr1-text-muted: #9AAEB0;
+  --mr1-sand: #E3C574;
+  --mr1-border: #CFAE61;
   --mr1-success: #68B684;
   --mr1-success-ink: #2F7A55;
   --mr1-radius-xl: 1.5rem;

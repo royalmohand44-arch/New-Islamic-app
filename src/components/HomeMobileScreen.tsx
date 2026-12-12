@@ -33,6 +33,18 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
   remainingText,
   cityLabel,
 }) => {
+  const todayLabel = new Intl.DateTimeFormat('ar-EG', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+  const hijriLabel = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
   const [bookmarkedPage, setBookmarkedPage] = useState<number>(33);
   const [dailyDhikrCount, setDailyDhikrCount] = useState<number>(0);
 
@@ -67,43 +79,37 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
 
   return (
     <div className="space-y-5 animate-fade-slide pb-24">
-      {/* Top Mobile Welcome Bar */}
-      <div className="flex items-center justify-between p-2">
-        <div className="flex items-center gap-2.5">
-          <div className="p-1 rounded-xl bg-white/5 border border-white/10">
-            <MR1BrandLogo className="w-8 h-8 text-[#E2CEAD]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-pixel font-bold text-sm tracking-wider text-[#E2CEAD]">
-                MR1
-              </span>
-              <span className="text-[10px] text-[#A9A297] font-bold">
-                • {toArabicDigits(1447)} هـ
-              </span>
-            </div>
-            <p className="text-xs text-[#C5B091]">
-              السلام عليكم ورحمة الله وبركاته
-            </p>
-          </div>
+      {/* Welcome and daily date */}
+      <div className="flex items-start justify-between gap-3 px-2 py-3">
+        <div className="min-w-0 space-y-1">
+          <p className="text-sm font-bold text-[#DDBB69]">أهلاً بك</p>
+          <h2 className="font-quran text-2xl sm:text-3xl font-bold text-[#F3F0E8]">مهند</h2>
+          <p className="text-[11px] leading-relaxed text-[#9AAEB0]">
+            {todayLabel} <span className="mx-1 text-[#DDBB69]">•</span> {hijriLabel} هـ
+          </p>
         </div>
 
-        {/* Live Adhan Trigger Button */}
-        <button
-          onClick={() => onOpenAdhan(nextPrayerName, nextPrayerTime)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#7E78D2] to-[#9B5DE5] text-white text-xs font-bold shadow-md hover:scale-105 transition-all cursor-pointer"
-        >
-          <Bell size={13} className="animate-bounce" />
-          <span>شاشة الأذان</span>
-        </button>
+        <div className="flex flex-col items-end gap-2 shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#122A31] border border-[#DDBB69]/25 text-xs font-bold text-[#E3C574]">
+            <MapPin size={13} />
+            {cityLabel}
+          </span>
+          <button
+            onClick={() => onOpenAdhan(nextPrayerName, nextPrayerTime)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#A9823B] text-[#10252B] text-xs font-bold shadow-md transition-all active:scale-95"
+          >
+            <Bell size={13} />
+            <span>شاشة الأذان</span>
+          </button>
+        </div>
       </div>
 
       {/* Hero Visual Card: Open Quran on Rihal with Next Prayer Countdown */}
-      <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/10">
+      <div className="mr1-prayer-hero relative rounded-3xl overflow-hidden shadow-2xl border border-white/10">
         <img
-          src="/images/quran-rihal.jpg"
-          alt="المصحف الشريف في المسجد"
-          className="w-full h-48 sm:h-56 object-cover object-center filter brightness-60 contrast-110"
+          src="/images/nabawi-dome.jpg"
+          alt="قبة المسجد النبوي"
+          className="w-full h-48 sm:h-56 object-cover object-center filter brightness-50 saturate-75 contrast-110"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#15151A] via-black/40 to-transparent" />
 
@@ -112,7 +118,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
           <div className="flex items-center justify-between text-xs text-[#E2CEAD] font-bold">
             <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
               <Calendar size={13} />
-              <span>الجمعة، ١٤ رمضان</span>
+              <span>{todayLabel}</span>
             </span>
             <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
               <MapPin size={13} />

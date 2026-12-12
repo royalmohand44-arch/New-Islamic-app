@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Settings as SettingsIcon } from 'lucide-react';
 import { MR1BrandLogo } from './components/MR1BrandLogo';
 import { InstagramIcon } from './components/NeoDesignPrimitives';
 import { MushafPagesReader } from './components/MushafPagesReader';
@@ -56,46 +57,47 @@ export function App() {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col bg-[#0F0F12] text-[#F7F5F0] selection:bg-[#7E78D2] selection:text-white ${reduceMotion ? 'reduce-motion' : ''}`}>
-      {/* Top Mobile Bar (Fixed, Sleek & Minimal) */}
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#0F0F12]/85 border-b border-white/5">
-        <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between">
-          {/* Logo MR1 without background */}
+    <div className={`min-h-screen flex flex-col bg-[#091519] text-[#F3F0E8] selection:bg-[#A9823B] selection:text-white ${reduceMotion ? 'reduce-motion' : ''}`}>
+      {/* MR1 mobile header */}
+      <header className="mr1-topbar sticky top-0 z-30 backdrop-blur-xl">
+        <div className="max-w-2xl mx-auto px-4 h-[68px] flex items-center justify-between relative">
           <button
             onClick={() => setCurrentTab('home')}
-            className="flex items-center gap-2 cursor-pointer group text-right focus:outline-none"
+            className="mr1-brand-button"
+            aria-label="العودة إلى الرئيسية"
           >
-            <div className="p-1.5 rounded-xl bg-white/5 border border-white/10 group-hover:border-[#7E78D2] transition-colors shadow-sm">
-              <MR1BrandLogo className="w-6 h-6 text-[#E2CEAD] group-hover:text-white transition-colors" />
-            </div>
-            <div>
-              <span className="font-pixel font-bold text-sm tracking-wider text-[#E2CEAD] block leading-none">
-                MR1
-              </span>
-              <span className="text-[10px] text-[#A9A297] font-bold">
-                قُرْآنٌ وَأَذْكَارٌ
-              </span>
-            </div>
+            <MR1BrandLogo className="w-7 h-7 text-[#E3C574]" />
           </button>
 
-          {/* Quick Actions in Header */}
+          <h1 className="mr1-page-title absolute left-1/2 -translate-x-1/2 text-2xl font-bold text-[#F3F0E8]">
+            {({ home: 'نداء', prayers: 'الصلاة', mushaf: 'المصحف', azkar: 'الأذكار', settings: 'الأقسام' } as Record<MobileTab, string>)[currentTab]}
+          </h1>
+
           <div className="flex items-center gap-2">
-            {/* Instagram Profile Link */}
+            <button
+              onClick={() => setCurrentTab('settings')}
+              className="mr1-icon-button"
+              title="الإعدادات"
+              aria-label="الإعدادات"
+            >
+              <SettingsIcon size={20} />
+            </button>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               title="Instagram @iammuhannd"
-              className="p-2 rounded-xl bg-gradient-to-tr from-[#7E78D2] to-[#9B5DE5] text-white shadow-md hover:scale-105 transition-transform"
+              aria-label="Instagram"
+              className="mr1-icon-button"
             >
-              <InstagramIcon size={16} />
+              <InstagramIcon size={18} />
             </a>
           </div>
         </div>
       </header>
 
       {/* Main Content View Container (Mobile App Frame) */}
-      <main className="flex-1 max-w-2xl w-full mx-auto px-3.5 sm:px-5 pt-3 pb-8">
+      <main className="flex-1 max-w-2xl w-full mx-auto px-3.5 sm:px-5 pt-4 pb-32">
         <>
             {currentTab === 'home' && (
               <HomeMobileScreen
