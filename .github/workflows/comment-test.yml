@@ -1,0 +1,17 @@
+name: Comment test
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "hello from test" > /tmp/body.txt
+          gh issue comment 8 --repo royalmohand44-arch/New-Islamic-app --body-file /tmp/body.txt; echo "exit=$?"
