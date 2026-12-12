@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Settings as SettingsIcon } from 'lucide-react';
+import { Settings as SettingsIcon, Wifi, WifiOff } from 'lucide-react';
 import { MR1BrandLogo } from './components/MR1BrandLogo';
 import { InstagramIcon } from './components/NeoDesignPrimitives';
 import { MushafPagesReader } from './components/MushafPagesReader';
@@ -24,6 +24,20 @@ const INSTAGRAM_URL =
 export function App() {
   const [currentTab, setCurrentTab] = useState<MobileTab>('home');
   const [settingsRevision, setSettingsRevision] = useState<number>(0);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine
+  );
+
+  useEffect(() => {
+    const markOnline = () => setIsOnline(true);
+    const markOffline = () => setIsOnline(false);
+    window.addEventListener('online', markOnline);
+    window.addEventListener('offline', markOffline);
+    return () => {
+      window.removeEventListener('online', markOnline);
+      window.removeEventListener('offline', markOffline);
+    };
+  }, []);
 
   useEffect(() => {
     const bump = () => setSettingsRevision((value) => value + 1);
@@ -74,6 +88,10 @@ export function App() {
           </h1>
 
           <div className="flex items-center gap-2">
+            <span className={`mr1-network-pill ${isOnline ? 'is-online' : 'is-offline'}`} role="status" aria-live="polite">
+              {isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
+              <span>{isOnline ? 'متصل' : 'بدون إنترنت'}</span>
+            </span>
             <button
               onClick={() => setCurrentTab('settings')}
               className="mr1-icon-button"
