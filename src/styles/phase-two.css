@@ -627,3 +627,106 @@ button {
   font-weight: 600;
   line-height: 1.2;
 }
+
+
+/* طاعة — refined illumination, contrast and warm-gold balance */
+:root {
+  --mr1-night: #0B191D;
+  --mr1-deep: #10242A;
+  --mr1-panel: #163039;
+  --mr1-panel-2: #1B3941;
+  --mr1-panel-3: #21434A;
+  --mr1-gold: #E0BE70;
+  --mr1-gold-bright: #F0D99D;
+  --mr1-gold-dim: #B18A45;
+  --mr1-ivory: #F8F4E9;
+  --mr1-muted: #B1C0BF;
+  --mr1-line: rgba(224,190,112,.24);
+  --mr1-line-cool: rgba(190,213,210,.14);
+  --mr1-shadow: 0 18px 46px rgba(0,0,0,.24);
+  color-scheme: dark;
+}
+html {
+  background: #0B191D;
+  color-scheme: dark;
+}
+body {
+  background:
+    radial-gradient(ellipse at 88% 3%, rgba(224,190,112,.13), transparent 32rem),
+    radial-gradient(ellipse at 3% 42%, rgba(48,126,124,.17), transparent 34rem),
+    linear-gradient(145deg, #10242A 0%, #0B191D 48%, #102329 100%);
+  color: #F8F4E9;
+}
+.mr1-topbar {
+  background: rgba(11,25,29,.91);
+  border-bottom-color: rgba(224,190,112,.19);
+}
+.neo-dark-card,
+.neo-window-card,
+.mr1-settings-group,
+.mr1-home-screen .mr1-resume-card,
+.mr1-home-screen .mr1-daily-ayah,
+.mr1-home-screen .mr1-daily-tasbih {
+  border-color: rgba(224,190,112,.23);
+  box-shadow: 0 15px 38px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.045);
+}
+.neo-dark-card {
+  background: linear-gradient(145deg, #1B3941 0%, #132C33 100%);
+}
+.neo-window-card {
+  background: linear-gradient(145deg, #1B3941 0%, #132C33 100%);
+  color: #F8F4E9;
+}
+.neo-window-card > div:first-child {
+  background: linear-gradient(90deg, rgba(224,190,112,.13), rgba(224,190,112,.045)) !important;
+}
+.mr1-bottom-nav {
+  background: rgba(18,42,49,.96);
+  border-color: rgba(224,190,112,.28);
+  box-shadow: 0 12px 34px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.mr1-nav-item { color: #B1C0BF; }
+.mr1-nav-item--active {
+  background: linear-gradient(145deg, #F0D99D, #DDB66A);
+  color: #152A30;
+  box-shadow: 0 5px 18px rgba(224,190,112,.22);
+}
+.mr1-page-title, .mr1-home-screen h2, .mr1-settings-screen h2 {
+  text-shadow: 0 2px 18px rgba(224,190,112,.10);
+}
+.mr1-prayer-hero {
+  border-color: rgba(224,190,112,.32);
+  box-shadow: 0 20px 44px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.mr1-network-pill {
+  background: rgba(26,55,62,.88);
+  border-color: rgba(224,190,112,.25);
+}
+.mr1-azkar-category-pill {
+  border-color: rgba(224,190,112,.30);
+  background: rgba(20,43,49,.92);
+  color: #E8E9DF;
+}
+.mr1-azkar-category-pill.is-active {
+  background: linear-gradient(135deg, #F0D99D, #DDB66A);
+  border-color: #F0D99D;
+  color: #152A30;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline-color: #F0D99D;
+  box-shadow: 0 0 0 4px rgba(240,217,157,.16);
+}
+select, input:not([type="checkbox"]):not([type="radio"]), textarea {
+  background-color: rgba(8,24,29,.78) !important;
+  border-color: rgba(224,190,112,.29) !important;
+  color: #F8F4E9 !important;
+}
+::selection {
+  color: #142A30;
+  background: #F0D99D;
+}
+@media (prefers-color-scheme: light) {
+  /* Keep the app's chosen dark identity consistent with its explicit theme. */
+  html, body { color-scheme: dark; }
+}
