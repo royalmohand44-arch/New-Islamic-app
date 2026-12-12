@@ -8,6 +8,7 @@ import {
   Search,
   RotateCw,
   Share2,
+  Download,
   X,
   Sparkles,
   ChevronRight,
@@ -24,6 +25,7 @@ import {
 } from '../data/islamicData';
 import { toArabicDigits } from './NeoDesignPrimitives';
 import { CHAPTER_INDEXES, CHAPTERS } from '../data/chapters';
+import { QuranRadioSection } from './QuranRadioSection';
 import './mushafReader.css';
 
 interface MushafAyah {
@@ -124,7 +126,7 @@ function prepareMushafRows(rows: MushafRow): MushafRow {
   return prepared;
 }
 
-export const MushafPagesReader: React.FC = () => {
+export const MushafPagesReader = React.memo(function MushafPagesReader() {
   // Start on page 33 (matching the user's uploaded Mushaf photo!) or last saved page
   const [currentPage, setCurrentPage] = useState<number>(() => {
     const saved = localStorage.getItem('mr1_mushaf_page');
@@ -178,6 +180,8 @@ export const MushafPagesReader: React.FC = () => {
   const [bookmarkedAyahSuccess, setBookmarkedAyahSuccess] = useState<boolean>(false);
 
   const pageCacheRef = useRef<Record<number, MushafAyah[]>>({});
+  const localPagesRef = useRef<Record<number, MushafAyah[]> | null>(null);
+  const localPagesPromiseRef = useRef<Promise<Record<number, MushafAyah[]> | null> | null>(null);
   const tafsirCacheRef = useRef<Record<number, Record<number, string>>>({});
   const tafsirLibraryRef = useRef<Record<string, string[]> | null>(null);
   const asbabLibraryRef = useRef<Record<string, string> | null>(null);
@@ -213,12 +217,45 @@ export const MushafPagesReader: React.FC = () => {
     };
   }, []);
 
-  // Fetch Page Data from api.alquran.cloud
+  // Load the bundled Quran pages once. The file is the offline source of truth;
+  // the alquran.cloud endpoint remains a fallback for older/partial builds.
+  const loadLocalPages = (): Promise<Record<number, MushafAyah[]> | null> => {
+    if (localPagesRef.current) return Promise.resolve(localPagesRef.current);
+    if (!localPagesPromiseRef.current) {
+      localPagesPromiseRef.current = fetch('/data/quran-pages.json')
+        .then((res) => {
+          if (!res.ok) throw new Error('تعذر تحميل نص القرآن المحلي');
+          return res.json();
+        })
+        .then((pages: MushafAyah[][]) => {
+          const map: Record<number, MushafAyah[]> = {};
+          pages.forEach((page, index) => {
+            map[index + 1] = page;
+          });
+          localPagesRef.current = map;
+          return map;
+        })
+        .catch(() => {
+          localPagesPromiseRef.current = null;
+          return null;
+        });
+    }
+    return localPagesPromiseRef.current;
+  };
+
+  // Fetch Page Data. The bundled pages are used first; the API is only a
+  // fallback so reading keeps working if the local file is unavailable.
   useEffect(() => {
     let isMounted = true;
     const fetchPageData = async (pageNum: number): Promise<MushafAyah[]> => {
       if (pageCacheRef.current[pageNum]) {
         return pageCacheRef.current[pageNum];
+      }
+      const localPages = await loadLocalPages();
+      const localPage = localPages?.[pageNum];
+      if (localPage && localPage.length > 0) {
+        pageCacheRef.current[pageNum] = localPage;
+        return localPage;
       }
       const res = await fetch(
         `https://api.alquran.cloud/v1/page/${pageNum}/quran-uthmani`
@@ -380,6 +417,46 @@ export const MushafPagesReader: React.FC = () => {
     localStorage.setItem('mr1_mushaf_bookmark', String(page));
     setBookmarkedAyahSuccess(true);
     setTimeout(() => setBookmarkedAyahSuccess(false), 2000);
+  };
+
+  // Export the bundled text as a plain-text file. The reader itself uses the
+  // same local data, so this works even when the network is unavailable.
+  // `loadLocalPages` keys pages by their printed number (1..604).
+  const handleDownloadQuran = async () => {
+    const pages =
+      localPagesRef.current ?? (await loadLocalPages());
+    if (!pages) return;
+    const lines: string[] = [
+      'القرآن الكريم — نسخة نصية',
+      'مصدر النص: Tanzil Quran Text (Uthmani, Version 1.1)',
+      '',
+    ];
+    const pageCount = Object.keys(pages).length;
+    for (let page = 1; page <= pageCount; page++) {
+      const ayahs = pages[page];
+      if (!ayahs || ayahs.length === 0) continue;
+      lines.push(`--- الصفحة ${page} ---`);
+      let currentSurah = 0;
+      for (const ayah of ayahs) {
+        if (ayah.surah.number !== currentSurah) {
+          currentSurah = ayah.surah.number;
+          lines.push(`\nسورة ${ayah.surah.name} (${ayah.surah.number})`);
+        }
+        lines.push(`${ayah.numberInSurah}|${ayah.text}`);
+      }
+      lines.push('');
+    }
+    const blob = new Blob([lines.join('\n')], {
+      type: 'text/plain;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'al-quran-uthmani.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const goToNextPage = () => {
@@ -639,6 +716,15 @@ export const MushafPagesReader: React.FC = () => {
           </button>
 
           <button
+            onClick={handleDownloadQuran}
+            className="mushaf-icon-button"
+            title="تنزيل نص القرآن الكامل بصيغة نصية"
+            aria-label="تنزيل نص القرآن الكامل"
+          >
+            <Download size={15} />
+          </button>
+
+          <button
             onClick={() => handleSaveBookmark()}
             className={`mushaf-icon-button ${
               bookmarkedPage === currentPage ? 'is-active' : ''
@@ -656,6 +742,13 @@ export const MushafPagesReader: React.FC = () => {
             />
           </button>
         </div>
+      </div>
+
+      <div className="mushaf-offline-note">
+        <Download size={12} />
+        <span>
+          النص مضمّن في التطبيق — يمكنك القراءة دون اتصال، أو تنزيل نسخة نصية.
+        </span>
       </div>
 
       {/* Traditional Madinah Mushaf page */}
@@ -864,6 +957,8 @@ export const MushafPagesReader: React.FC = () => {
           </div>
         </button>
       </div>
+
+      <QuranRadioSection />
 
       {/* ========================================================
           SLICK NATIVE-LIKE BOTTOM ACTION SHEET (On Ayah Tap)
@@ -1105,4 +1200,4 @@ export const MushafPagesReader: React.FC = () => {
       )}
     </div>
   );
-};
+});

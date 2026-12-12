@@ -12,6 +12,11 @@ import {
 import { AzkarItem, FALLBACK_AZKAR } from '../data/islamicData';
 import { ASMA_UL_HUSNA } from '../data/asma-ul-husna';
 import {
+  getAppSetting,
+  loadAppSettings,
+  saveAppSettings,
+} from '../data/settings';
+import {
   NeoWindowCard,
   SegmentedProgressBar,
   SparkleStar,
@@ -19,7 +24,7 @@ import {
   toArabicDigits,
 } from './NeoDesignPrimitives';
 
-export const AzkarAndTasbihSection: React.FC = () => {
+export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection() {
   const [azkarData, setAzkarData] =
     useState<Record<string, AzkarItem[]>>(FALLBACK_AZKAR);
   const [categories, setCategories] = useState<string[]>(
@@ -28,13 +33,9 @@ export const AzkarAndTasbihSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('أذكار الصباح');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loadingApi, setLoadingApi] = useState<boolean>(false);
-  const [showTranslation, setShowTranslation] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('mr1_azkar_translation') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const [showTranslation, setShowTranslation] = useState<boolean>(() =>
+    getAppSetting('showAzkarTranslation')
+  );
   const [randomAsma, setRandomAsma] = useState(() =>
     ASMA_UL_HUSNA[Math.floor(Math.random() * ASMA_UL_HUSNA.length)]
   );
@@ -54,10 +55,44 @@ export const AzkarAndTasbihSection: React.FC = () => {
     const saved = localStorage.getItem('mr1_tasbih_total');
     return saved ? parseInt(saved, 10) || 0 : 0;
   });
-  const [tasbihTarget, setTasbihTarget] = useState<number>(33);
+  const [tasbihTarget, setTasbihTarget] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('mr1_tasbih_target');
+      const parsed = saved ? parseInt(saved, 10) : 0;
+      if (parsed === 100 || parsed === 1000) return parsed;
+    } catch {
+      // Ignore storage failures and fall through to the default.
+    }
+    return getAppSetting('tasbihTarget');
+  });
   const [selectedTasbihPhrase, setSelectedTasbihPhrase] = useState<string>(
-    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ'
+    () => {
+      try {
+        return (
+          localStorage.getItem('mr1_tasbih_phrase') ||
+          'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ'
+        );
+      } catch {
+        return 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ';
+      }
+    }
   );
+  const [dailyGoal, setDailyGoal] = useState<number>(() =>
+    getAppSetting('tasbihDailyGoal')
+  );
+  const [todayTasbihCount, setTodayTasbihCount] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('mr1_tasbih_today');
+      if (!saved) return 0;
+      const parsed = JSON.parse(saved) as { date?: string; count?: number };
+      const today = new Date().toISOString().slice(0, 10);
+      return parsed.date === today && typeof parsed.count === 'number'
+        ? parsed.count
+        : 0;
+    } catch {
+      return 0;
+    }
+  });
 
   const TASBIH_PHRASES = [
     'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
@@ -75,6 +110,35 @@ export const AzkarAndTasbihSection: React.FC = () => {
       // Storage can be unavailable in private contexts.
     }
   }, [countsDone]);
+
+  // Mirror the translation toggle into the shared settings store so the
+  // settings screen reflects the same choice.
+  useEffect(() => {
+    try {
+      localStorage.setItem('mr1_azkar_translation', showTranslation ? 'true' : 'false');
+    } catch {
+      // Storage can be unavailable in private contexts.
+    }
+    saveAppSettings({ ...loadAppSettings(), showAzkarTranslation: showTranslation });
+  }, [showTranslation]);
+
+  // The settings screen can change the default tasbih cycle; reflect it here.
+  useEffect(() => {
+    const syncTarget = () => {
+      setDailyGoal(getAppSetting('tasbihDailyGoal'));
+      try {
+        const saved = localStorage.getItem('mr1_tasbih_target');
+        const parsed = saved ? parseInt(saved, 10) : 0;
+        if (parsed === 33 || parsed === 100 || parsed === 1000) {
+          setTasbihTarget((current) => (current === parsed ? current : parsed));
+        }
+      } catch {
+        // Ignore storage failures.
+      }
+    };
+    window.addEventListener('mr1-app-settings-changed', syncTarget);
+    return () => window.removeEventListener('mr1-app-settings-changed', syncTarget);
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -113,6 +177,8 @@ export const AzkarAndTasbihSection: React.FC = () => {
 
         const local: Record<string, AzkarItem[]> = {};
 
+        // Keep the dataset order exactly as published — adhkar are read in
+        // sequence, never shuffled.
         json.forEach((entry: any, categoryIndex: number) => {
           if (!entry || !Array.isArray(entry.array)) return;
           const category = entry.category || 'أذكار';
@@ -167,6 +233,60 @@ export const AzkarAndTasbihSection: React.FC = () => {
     localStorage.setItem('mr1_tasbih_total', String(tasbihCount));
   }, [tasbihCount]);
 
+  // Keep the screen awake while the user is on the adhkar/tasbih screen when
+  // the setting is enabled. The browser API is only a no-op on unsupported
+  // browsers, so the existing experience is unchanged there.
+  useEffect(() => {
+    let wakeLock: WakeLockSentinel | null = null;
+    const requestWakeLock = async () => {
+      if (!getAppSetting('keepScreenOn') || !('wakeLock' in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+      } catch {
+        // Wake Lock can be rejected by the browser; reading still works.
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') void requestWakeLock();
+    };
+    void requestWakeLock();
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      void wakeLock?.release();
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('mr1_tasbih_target', String(tasbihTarget));
+    } catch {
+      // Storage can be unavailable in private contexts.
+    }
+  }, [tasbihTarget]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('mr1_tasbih_phrase', selectedTasbihPhrase);
+    } catch {
+      // Storage can be unavailable in private contexts.
+    }
+  }, [selectedTasbihPhrase]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'mr1_tasbih_today',
+        JSON.stringify({
+          date: new Date().toISOString().slice(0, 10),
+          count: todayTasbihCount,
+        })
+      );
+    } catch {
+      // Storage can be unavailable in private contexts.
+    }
+  }, [todayTasbihCount]);
+
   const currentItems = (azkarData[activeCategory] || []).filter((item) => {
     const query = searchQuery.trim();
     if (!query) return true;
@@ -177,12 +297,26 @@ export const AzkarAndTasbihSection: React.FC = () => {
     );
   });
 
+  const vibrate = (pattern = 10) => {
+    if (!getAppSetting('hapticVibration')) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  };
+
   const handleTapDhikr = (key: string, targetCount: number) => {
     setCountsDone((prev) => {
       const current = prev[key] || 0;
       if (current >= targetCount) return prev;
       return { ...prev, [key]: current + 1 };
     });
+    vibrate();
+  };
+
+  const handleTasbihTap = () => {
+    setTasbihCount((count) => count + 1);
+    setTodayTasbihCount((count) => count + 1);
+    vibrate();
   };
 
   const handleResetCategory = () => {
@@ -228,15 +362,7 @@ export const AzkarAndTasbihSection: React.FC = () => {
               </button>
 
               <button
-                onClick={() => {
-                  const next = !showTranslation;
-                  setShowTranslation(next);
-                  try {
-                    localStorage.setItem('mr1_azkar_translation', next ? 'true' : 'false');
-                  } catch {
-                    // Storage can be unavailable in private contexts.
-                  }
-                }}
+                onClick={() => setShowTranslation((current) => !current)}
                 aria-pressed={showTranslation}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
                   showTranslation
@@ -307,7 +433,10 @@ export const AzkarAndTasbihSection: React.FC = () => {
             className="h-full"
             headerAction={
               <button
-                onClick={() => setTasbihCount(0)}
+                onClick={() => {
+                  setTasbihCount(0);
+                  setTodayTasbihCount(0);
+                }}
                 title="تصفير"
                 className="text-xs px-2 py-0.5 rounded bg-[#E2CEAD] text-[#1C1C1C] font-bold hover:bg-[#7E78D2] hover:text-white transition-colors cursor-pointer"
               >
@@ -330,7 +459,7 @@ export const AzkarAndTasbihSection: React.FC = () => {
 
               <div className="flex flex-col items-center justify-center py-1">
                 <button
-                  onClick={() => setTasbihCount((c) => c + 1)}
+                  onClick={handleTasbihTap}
                   className="group focus:outline-none cursor-pointer active:scale-95 transition-transform"
                 >
                   <VectorSelectionBox
@@ -348,6 +477,11 @@ export const AzkarAndTasbihSection: React.FC = () => {
                   </VectorSelectionBox>
                 </button>
               </div>
+
+              <p className="text-center text-[10px] text-[#4A3F31] opacity-80">
+                اليوم: {toArabicDigits(todayTasbihCount)} /{' '}
+                {toArabicDigits(dailyGoal)} تسبيحة
+              </p>
 
               <div className="flex items-center justify-between pt-2 border-t border-[#D5C3A6] text-xs">
                 <span className="font-bold text-[#4A3F31]">
@@ -535,4 +669,4 @@ export const AzkarAndTasbihSection: React.FC = () => {
     </div>
   </div>
   );
-};
+});

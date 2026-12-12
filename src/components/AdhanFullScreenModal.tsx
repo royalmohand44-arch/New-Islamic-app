@@ -9,6 +9,7 @@ import {
   MapPin,
   Sparkles,
   ChevronDown,
+  BookOpen,
 } from 'lucide-react';
 import { MR1BrandLogo } from './MR1BrandLogo';
 import { PropheticDua, PROPHETIC_DUAS } from '../data/duas-ruqyah';
@@ -22,6 +23,7 @@ interface AdhanFullScreenModalProps {
   prayerName: string;
   prayerTime: string;
   cityName: string;
+  onOpenMushaf?: () => void;
 }
 
 export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
@@ -30,6 +32,7 @@ export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
   prayerName,
   prayerTime,
   cityName,
+  onOpenMushaf,
 }) => {
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(false);
@@ -277,11 +280,22 @@ export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
         )}
       </div>
 
-      {/* Bottom Bar: Dismiss Button */}
-      <div className="relative z-10 p-5 flex items-center justify-center">
+      {/* Bottom Bar: Dismiss / Continue Reading */}
+      <div className="relative z-10 p-5 flex flex-col sm:flex-row items-stretch justify-center gap-2">
+        {onOpenMushaf && (
+          <button
+            onClick={onOpenMushaf}
+            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#7E78D2] hover:bg-[#8C84EB] text-white font-bold text-sm transition-all cursor-pointer shadow-lg active:scale-98 flex items-center justify-center gap-2"
+          >
+            <BookOpen size={18} />
+            <span>اقرأ المصحف</span>
+          </button>
+        )}
         <button
           onClick={onClose}
-          className="w-full max-w-xs py-3 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-bold text-sm transition-all cursor-pointer shadow-lg active:scale-98"
+          className={`w-full py-3 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-bold text-sm transition-all cursor-pointer shadow-lg active:scale-98 ${
+            onOpenMushaf ? 'sm:w-auto' : 'max-w-xs'
+          }`}
         >
           تم، الذهاب للصلاة
         </button>
