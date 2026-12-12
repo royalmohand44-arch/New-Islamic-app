@@ -458,18 +458,17 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
+          <div className="mr1-azkar-categories pt-0.5" role="tablist" aria-label="أقسام الأذكار">
             {categories.map((cat) => {
               const isActive = activeCategory === cat;
               return (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-[#E2CEAD] text-[#1C1C1C] border-[#E2CEAD]'
-                      : 'bg-[#1C1C1C] text-[#E7E2D8] border-[#C5B091]/30 hover:border-[#7E78D2]'
-                  }`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`mr1-azkar-category-pill ${isActive ? 'is-active' : ''}`}
                 >
                   {cat}
                 </button>
