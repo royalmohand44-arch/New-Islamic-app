@@ -135,8 +135,8 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
   });
 
   const [paperTheme, setPaperTheme] = useState<'dark' | 'parchment'>(() => {
-    const saved = localStorage.getItem('mr1_mushaf_theme');
-    return (saved as 'dark' | 'parchment') || 'dark'; // Dark theme matching the user's reference photo
+    const saved = localStorage.getItem('mr1_mushaf_theme_v2');
+    return (saved as 'dark' | 'parchment') || 'parchment'; // Traditional printed Mushaf paper by default
   });
 
   const [mushafFont, setMushafFont] = useState<MushafFont>(() => {
@@ -194,7 +194,7 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
   }, [currentPage]);
 
   useEffect(() => {
-    localStorage.setItem('mr1_mushaf_theme', paperTheme);
+    localStorage.setItem('mr1_mushaf_theme_v2', paperTheme);
   }, [paperTheme]);
 
   // Load the exact Madinah Mushaf line layout once.
