@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       issues: write
     steps:
       - name: Checkout
@@ -98,10 +98,9 @@ jobs:
         run: |
           git config user.email "ci@mr1.local"
           git config user.name "MR1 CI"
-          git checkout -b "android-build-log-$GITHUB_RUN_ID"
           git add android-build-failure.txt
           git commit -m "Publish Android build log $GITHUB_RUN_ID" || true
-          git push origin "android-build-log-$GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/android-build-log-$GITHUB_RUN_ID"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
