@@ -86,17 +86,11 @@ jobs:
 
       - name: Report build failure
         if: failure()
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const log = fs.readFileSync('android-build.log', 'utf8');
-            await github.rest.issues.createComment({
-              owner: 'royalmohand44-arch',
-              repo: 'New-Islamic-app',
-              issue_number: 8,
-              body: `Android build failed:\n\n\`\`\`\n${log}\n\`\`\``
-            });
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat android-build.log >> "$GITHUB_STEP_SUMMARY"
+          gh issue comment 8 --repo royalmohand44-arch/New-Islamic-app --body-file android-build.log || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
