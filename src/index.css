@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sand-bg: #E2CEAD;
+    --sand-light: #EFE3CE;
+    --sand-border: #C5B091;
+    --charcoal-bg: #1C1C1C;
+    --charcoal-card: #242424;
+    --cream-window: #F9F6F0;
+    --periwinkle: #7E78D2;
+    --highlighter: #DEC79B;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background-color: #1C1C1C;
+    color: #F7F5F0;
+    direction: rtl;
+  }
+}
+
+.font-quran {
+  font-family: 'Amiri Quran', 'Amiri', serif;
+}
+
+.font-amiri {
+  font-family: 'Amiri', serif;
+}
+
+.font-pixel {
+  font-family: 'Silkscreen', monospace;
+}
+
+.font-num {
+  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+  font-feature-settings: 'tnum' on, 'lnum' on;
+  letter-spacing: 0.02em;
+}
+
+/* Warm Sand Architectural Grid from Reference Image */
+.sand-grid-bg {
+  background-color: #E2CEAD;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.38) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.38) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle Dark Grid for Obsidian Workspace */
+.dark-grid-bg {
+  background-color: #1C1C1C;
+  background-image: 
+    linear-gradient(to right, rgba(226, 206, 173, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 206, 173, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Speckled Torn Paper Texture */
+.speckled-paper {
+  background-color: #F6F4EF;
+  background-image: radial-gradient( rgba(28, 28, 28, 0.18) 0.85px, transparent 0.85px ),
+                    radial-gradient( rgba(28, 28, 28, 0.10) 0.65px, #F6F4EF 0.65px );
+  background-size: 22px 22px;
+  background-position: 0 0, 11px 11px;
+}
+
+/* Marker Highlight Effect */
+.marker-highlight {
+  background: linear-gradient(180deg, transparent 15%, #DEC79B 15%, #DEC79B 90%, transparent 90%);
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  font-weight: 600;
+  color: #1C1C1C;
+}
+
+.marker-highlight-dark {
+  background-color: rgba(226, 206, 173, 0.18);
+  border-bottom: 2px solid #E2CEAD;
+  padding: 0 0.35rem;
+  border-radius: 3px;
+  color: #E2CEAD;
+}
+
+/* Classic Retro Window Card */
+.neo-window-card {
+  background-color: #F9F6F0;
+  color: #1E1E1E;
+  border: 2px solid #C5B091;
+  border-radius: 14px;
+  box-shadow: 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+}
+
+.neo-dark-card {
+  background-color: #242424;
+  color: #F7F5F0;
+  border: 1.5px solid rgba(197, 176, 145, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px -5px rgba(0, 0, 0, 0.35);
+}
+
+/* Mushaf Authentic Paper Styling */
+.mushaf-page-surface {
+  background-color: #FBF8F1;
+  background-image: 
+    radial-gradient(at 50% 50%, rgba(226, 206, 173, 0.18) 0%, transparent 75%),
+    repeating-linear-gradient(0deg, rgba(197, 176, 145, 0.04) 0px, rgba(197, 176, 145, 0.04) 1px, transparent 1px, transparent 36px);
+  color: #181613;
+}
+
+.mushaf-page-dark {
+  background-color: #1E1E22;
+  background-image: radial-gradient(at 50% 50%, rgba(126, 120, 210, 0.07) 0%, transparent 75%);
+  color: #F3EFE6;
+}
+
+/* Light Gentle Animations */
+@keyframes floatSlow {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(-3px, -4px) rotate(-2deg); }
+}
+
+@keyframes pulseSparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.12) rotate(10deg); opacity: 0.88; }
+}
+
+@keyframes fadeInSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float-cursor {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.animate-sparkle {
+  animation: pulseSparkle 3s ease-in-out infinite;
+}
+
+.animate-fade-slide {
+  animation: fadeInSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.font-cairo {
+  font-family: 'Cairo', sans-serif;
+}
+
+/* A4 Sheet Dimensions and Print Styles */
+.a4-page-sheet {
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  header, nav, footer, .no-print {
+    display: none !important;
+  }
+  .a4-page-sheet {
+    max-width: 100% !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 12mm 15mm !important;
+    background: #ffffff !important;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #1C1C1C;
+}
+::-webkit-scrollbar-thumb {
+  background: #3D3934;
+  border-radius: 9999px;
+  border: 2px solid #1C1C1C;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #7E78D2;
+}

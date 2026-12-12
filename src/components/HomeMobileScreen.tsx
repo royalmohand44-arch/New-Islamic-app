@@ -1,0 +1,273 @@
+import React, { useState, useEffect } from 'react';
+import {
+  BookOpen,
+  Sparkles,
+  Clock,
+  BookMarked,
+  Volume2,
+  ChevronLeft,
+  Bookmark,
+  Bell,
+  Calendar,
+  MapPin,
+  RotateCcw,
+} from 'lucide-react';
+import { toArabicDigits } from './NeoDesignPrimitives';
+import { MR1BrandLogo } from './MR1BrandLogo';
+import { SURAHS_META } from '../data/islamicData';
+
+interface HomeMobileScreenProps {
+  onNavigate: (tab: 'home' | 'mushaf' | 'prayers' | 'azkar' | 'settings') => void;
+  onOpenAdhan: (prayerName: string, prayerTime: string) => void;
+}
+
+export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
+  onNavigate,
+  onOpenAdhan,
+}) => {
+  const [bookmarkedPage, setBookmarkedPage] = useState<number>(33);
+  const [dailyDhikrCount, setDailyDhikrCount] = useState<number>(0);
+
+  // Daily verse audio
+  const [isPlayingVerse, setIsPlayingVerse] = useState<boolean>(false);
+  const verseAudioRef = React.useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('mr1_mushaf_bookmark');
+    if (saved) setBookmarkedPage(parseInt(saved, 10) || 33);
+  }, []);
+
+  const surahAtBookmark =
+    SURAHS_META.slice()
+      .reverse()
+      .find((s) => s.startPage <= bookmarkedPage) || SURAHS_META[1]; // Surah Al-Baqarah for page 33
+
+  const playDailyVerse = () => {
+    if (isPlayingVerse && verseAudioRef.current) {
+      verseAudioRef.current.pause();
+      setIsPlayingVerse(false);
+      return;
+    }
+    // Ayah 214 of Surah Al-Baqarah (Global #221)
+    const audio = new Audio(
+      'https://cdn.islamic.network/quran/audio/128/ar.alafasy/221.mp3'
+    );
+    verseAudioRef.current = audio;
+    audio.play().then(() => setIsPlayingVerse(true)).catch(() => {});
+    audio.onended = () => setIsPlayingVerse(false);
+  };
+
+  return (
+    <div className="space-y-5 animate-fade-slide pb-24">
+      {/* Top Mobile Welcome Bar */}
+      <div className="flex items-center justify-between p-2">
+        <div className="flex items-center gap-2.5">
+          <div className="p-1 rounded-xl bg-white/5 border border-white/10">
+            <MR1BrandLogo className="w-8 h-8 text-[#E2CEAD]" />
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-pixel font-bold text-sm tracking-wider text-[#E2CEAD]">
+                MR1
+              </span>
+              <span className="text-[10px] text-[#A9A297] font-bold">
+                • {toArabicDigits(1447)} هـ
+              </span>
+            </div>
+            <p className="text-xs text-[#C5B091]">
+              السلام عليكم ورحمة الله وبركاته
+            </p>
+          </div>
+        </div>
+
+        {/* Live Adhan Trigger Button */}
+        <button
+          onClick={() => onOpenAdhan('المغرب', '٠٥:٥٩ م')}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#7E78D2] to-[#9B5DE5] text-white text-xs font-bold shadow-md hover:scale-105 transition-all cursor-pointer"
+        >
+          <Bell size={13} className="animate-bounce" />
+          <span>شاشة الأذان</span>
+        </button>
+      </div>
+
+      {/* Hero Visual Card: Open Quran on Rihal with Next Prayer Countdown */}
+      <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-white/10">
+        <img
+          src="/images/quran-rihal.jpg"
+          alt="المصحف الشريف في المسجد"
+          className="w-full h-48 sm:h-56 object-cover object-center filter brightness-60 contrast-110"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#15151A] via-black/40 to-transparent" />
+
+        {/* Floating Content Inside Hero */}
+        <div className="absolute inset-0 p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs text-[#E2CEAD] font-bold">
+            <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
+              <Calendar size={13} />
+              <span>الجمعة، ١٤ رمضان</span>
+            </span>
+            <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
+              <MapPin size={13} />
+              <span>القاهرة</span>
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <span className="text-[11px] text-[#E2CEAD] font-bold tracking-wide">
+              الصلاة القادمة
+            </span>
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-quran text-3xl font-bold text-white drop-shadow-md">
+                  صلاة المغرب
+                </h3>
+                <span className="font-num text-xs text-[#E2CEAD]">
+                  الأذان: ٠٥:٥٩ م • متبقي ٠١:٢٤:١٠
+                </span>
+              </div>
+
+              <button
+                onClick={() => onNavigate('prayers')}
+                className="p-2.5 rounded-full bg-[#E2CEAD] text-[#1C1C1C] hover:bg-[#7E78D2] hover:text-white transition-all shadow-lg cursor-pointer"
+                title="عرض مواقيت الصلاة"
+              >
+                <ChevronLeft size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* "متابعة الورد القرآني" Card (Instant Resume Reading Bookmark) */}
+      <div
+        onClick={() => onNavigate('mushaf')}
+        className="group p-4 sm:p-5 rounded-3xl bg-[#1F2026] hover:bg-[#252630] border border-white/10 transition-all cursor-pointer shadow-lg flex items-center justify-between gap-4"
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-[#7E78D2]/20 border border-[#7E78D2]/40 text-[#7E78D2] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+            <Bookmark size={22} className="fill-current" />
+          </div>
+          <div>
+            <span className="text-[11px] text-[#A9A297] font-bold block">
+              متابعة الورد القرآني
+            </span>
+            <h4 className="font-quran text-lg sm:text-xl font-bold text-white group-hover:text-[#E2CEAD] transition-colors">
+              سورة {surahAtBookmark.name}
+            </h4>
+            <span className="font-num text-xs text-[#E2CEAD] font-bold">
+              الصفحة {toArabicDigits(bookmarkedPage)} • اضغط للمتابعة فوراً
+            </span>
+          </div>
+        </div>
+
+        <div className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[#E2CEAD] group-hover:bg-[#7E78D2] group-hover:text-white transition-all shrink-0">
+          <ChevronLeft size={18} />
+        </div>
+      </div>
+
+      {/* 4 Quick Access Icons Grid */}
+      <div className="grid grid-cols-4 gap-2.5">
+        {[
+          {
+            id: 'mushaf',
+            label: 'المصحف',
+            icon: <BookOpen size={20} />,
+            color: 'bg-[#7E78D2]/20 text-[#7E78D2] border-[#7E78D2]/40',
+            action: () => onNavigate('mushaf'),
+          },
+          {
+            id: 'prayers',
+            label: 'المواقيت',
+            icon: <Clock size={20} />,
+            color: 'bg-[#E2CEAD]/20 text-[#E2CEAD] border-[#E2CEAD]/40',
+            action: () => onNavigate('prayers'),
+          },
+          {
+            id: 'azkar',
+            label: 'الأذكار',
+            icon: <Sparkles size={20} />,
+            color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
+            action: () => onNavigate('azkar'),
+          },
+          {
+            id: 'hadith',
+            label: 'السنن',
+            icon: <BookMarked size={20} />,
+            color: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
+            action: () => onNavigate('settings'),
+          },
+        ].map((item) => (
+          <button
+            key={item.id}
+            onClick={item.action}
+            className="flex flex-col items-center justify-center gap-2 p-3 rounded-2xl bg-[#1A1B22] border border-white/5 hover:border-white/20 transition-all cursor-pointer active:scale-95"
+          >
+            <div
+              className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${item.color}`}
+            >
+              {item.icon}
+            </div>
+            <span className="text-xs font-bold text-[#E7E2D8]">
+              {item.label}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Daily Verse Card with Audio Recitation */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-3 shadow-md">
+        <div className="flex items-center justify-between pb-2 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-[#7E78D2]" />
+            <h4 className="font-bold text-xs sm:text-sm text-[#E2CEAD]">
+              آية اليوم المختارة
+            </h4>
+          </div>
+
+          <button
+            onClick={playDailyVerse}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              isPlayingVerse
+                ? 'bg-[#7E78D2] text-white animate-pulse'
+                : 'bg-white/5 text-[#E2CEAD] border border-white/10'
+            }`}
+          >
+            {isPlayingVerse ? <RotateCcw size={13} /> : <Volume2 size={13} />}
+            <span>{isPlayingVerse ? 'إيقاف' : 'استماع'}</span>
+          </button>
+        </div>
+
+        <p className="font-quran text-lg sm:text-xl leading-relaxed text-[#F7F5F0] text-center py-1">
+          ﴿ أَمْ حَسِبْتُمْ أَن تَدْخُلُوا الْجَنَّةَ وَلَمَّا يَأْتِكُم مَّثَلُ الَّذِينَ خَلَوْا مِن قَبْلِكُم ﴾
+        </p>
+
+        <div className="flex items-center justify-between text-[11px] text-[#A9A297] pt-1">
+          <span>سورة البقرة • الآية ٢١٤</span>
+          <span>بصوت مشاري العفاسي</span>
+        </div>
+      </div>
+
+      {/* Interactive Quick Tasbih Counter Card */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 flex items-center justify-between gap-4 shadow-md">
+        <div className="space-y-1">
+          <span className="text-[11px] text-[#A9A297] font-bold">
+            التسبيح اليومي
+          </span>
+          <h4 className="font-quran text-base font-bold text-white">
+            سُبْحَانَ اللَّهِ وَبِحَمْدِهِ
+          </h4>
+          <span className="font-num text-xs text-[#E2CEAD] font-bold">
+            العدد: {toArabicDigits(dailyDhikrCount)} تسبيحة
+          </span>
+        </div>
+
+        <button
+          onClick={() => setDailyDhikrCount((c) => c + 1)}
+          className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#7E78D2] to-[#9B5DE5] text-white font-num font-bold text-lg flex items-center justify-center shadow-lg active:scale-90 transition-transform cursor-pointer"
+        >
+          {toArabicDigits(dailyDhikrCount)}
+        </button>
+      </div>
+    </div>
+  );
+};
