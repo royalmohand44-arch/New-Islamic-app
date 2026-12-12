@@ -97,7 +97,7 @@ export function App() {
       </header>
 
       {/* Main Content View Container (Mobile App Frame) */}
-      <main className="flex-1 max-w-2xl w-full mx-auto px-3.5 sm:px-5 pt-4 pb-32">
+      <main className="mr1-screen-frame flex-1 max-w-2xl w-full mx-auto px-3.5 sm:px-5 pt-4 pb-32">
         <>
             {currentTab === 'home' && (
               <HomeMobileScreen
