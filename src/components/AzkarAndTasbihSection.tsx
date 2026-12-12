@@ -25,14 +25,13 @@ import {
 } from './NeoDesignPrimitives';
 
 export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection() {
-  const [azkarData, setAzkarData] =
-    useState<Record<string, AzkarItem[]>>(FALLBACK_AZKAR);
-  const [categories, setCategories] = useState<string[]>(
-    Object.keys(FALLBACK_AZKAR)
-  );
-  const [activeCategory, setActiveCategory] = useState<string>('أذكار الصباح');
+  // The page renders only after the dataset resolves, so the list never swaps
+  // underneath the reader (and counters keep their positions).
+  const [azkarData, setAzkarData] = useState<Record<string, AzkarItem[]>>({});
+  const [categories, setCategories] = useState<string[]>([]);
+  const [activeCategory, setActiveCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [loadingApi, setLoadingApi] = useState<boolean>(false);
+  const [loadingApi, setLoadingApi] = useState<boolean>(true);
   const [showTranslation, setShowTranslation] = useState<boolean>(() =>
     getAppSetting('showAzkarTranslation')
   );
@@ -238,20 +237,25 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
           if (items.length > 0) local[category] = items;
         });
 
-        const cleaned: Record<string, AzkarItem[]> = { ...FALLBACK_AZKAR };
-        Object.keys(local).forEach((category) => {
-          cleaned[category] = local[category];
-        });
+        const categoryNames = Object.keys(local);
 
         if (isMounted) {
-          setAzkarData(cleaned);
-          setCategories(Object.keys(cleaned));
-          setActiveCategory((previous) =>
-            previous in cleaned ? previous : Object.keys(cleaned)[0]
-          );
+          if (categoryNames.length > 0) {
+            setAzkarData(local);
+            setCategories(categoryNames);
+            setActiveCategory(categoryNames[0]);
+          } else {
+            setAzkarData(FALLBACK_AZKAR);
+            setCategories(Object.keys(FALLBACK_AZKAR));
+            setActiveCategory('أذكار الصباح');
+          }
         }
       } catch {
-        // Keep the bundled fallback list.
+        if (isMounted) {
+          setAzkarData(FALLBACK_AZKAR);
+          setCategories(Object.keys(FALLBACK_AZKAR));
+          setActiveCategory('أذكار الصباح');
+        }
       } finally {
         if (isMounted) setLoadingApi(false);
       }
