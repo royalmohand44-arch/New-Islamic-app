@@ -1,0 +1,573 @@
+/*
+ * MR1 Islamic — Phase 2 visual system
+ * A unified teal / warm-gold language for every app surface.
+ * Component behavior and data flow remain in their existing React modules.
+ */
+
+:root {
+  color-scheme: dark;
+  --mr1-night: #081419;
+  --mr1-deep: #0D2026;
+  --mr1-panel: #112A31;
+  --mr1-panel-2: #17343B;
+  --mr1-panel-3: #1B3B40;
+  --mr1-gold: #DDBB69;
+  --mr1-gold-bright: #E8CC82;
+  --mr1-gold-dim: #A98643;
+  --mr1-ivory: #F4F0E6;
+  --mr1-muted: #9AADB0;
+  --mr1-line: rgba(221, 187, 105, .20);
+  --mr1-line-cool: rgba(167, 196, 196, .10);
+  --mr1-shadow: 0 18px 48px rgba(0, 0, 0, .28);
+  --mr1-radius: 26px;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  background: var(--mr1-night);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 92% 5%, rgba(180, 143, 66, .10), transparent 28rem),
+    radial-gradient(ellipse at 2% 38%, rgba(34, 101, 101, .13), transparent 31rem),
+    linear-gradient(150deg, #0A1B20 0%, #09171C 50%, #0C1E23 100%);
+  color: var(--mr1-ivory);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body, button, input, select, textarea {
+  font-family: 'Amiri Quran', 'KFGQPC HafsEx1', 'IBM Plex Sans Arabic', sans-serif;
+}
+
+button, a, select, input, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--mr1-gold-bright);
+  outline-offset: 3px;
+}
+
+#root {
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+/* App chrome */
+.mr1-topbar {
+  background: rgba(8, 20, 25, .88);
+  border-bottom: 1px solid rgba(221, 187, 105, .13);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .13);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
+}
+
+.mr1-topbar > div {
+  height: 72px;
+}
+
+.mr1-brand-button, .mr1-icon-button {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(221, 187, 105, .20);
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(24, 54, 61, .92), rgba(12, 32, 38, .92));
+  color: var(--mr1-ivory);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+  transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+
+.mr1-brand-button:hover, .mr1-icon-button:hover {
+  border-color: rgba(232, 204, 130, .65);
+  background: rgba(221, 187, 105, .13);
+  transform: translateY(-1px);
+}
+
+.mr1-page-title {
+  color: var(--mr1-ivory);
+  font-size: clamp(1.55rem, 5vw, 1.9rem);
+  letter-spacing: .01em;
+  text-shadow: 0 3px 22px rgba(0,0,0,.25);
+}
+
+.mr1-screen-frame {
+  width: min(100%, 720px);
+  padding-top: 18px;
+  padding-bottom: max(116px, calc(98px + env(safe-area-inset-bottom)));
+}
+
+/* Shared surfaces */
+.neo-dark-card, .neo-window-card,
+.mr1-home-screen .mr1-resume-card,
+.mr1-home-screen .mr1-daily-ayah,
+.mr1-home-screen .mr1-daily-tasbih,
+.mr1-settings-group,
+.mr1-hadith-screen .mr1-hadith-search {
+  border: 1px solid var(--mr1-line);
+  border-radius: var(--mr1-radius);
+  background:
+    linear-gradient(145deg, rgba(25, 57, 64, .97), rgba(14, 37, 43, .98));
+  color: var(--mr1-ivory);
+  box-shadow: var(--mr1-shadow), inset 0 1px 0 rgba(255,255,255,.035);
+}
+
+.neo-window-card {
+  overflow: hidden;
+}
+
+.neo-window-card > div:first-child {
+  min-height: 48px;
+  border-bottom: 1px solid var(--mr1-line) !important;
+  background: rgba(221, 187, 105, .075) !important;
+}
+
+.neo-window-card h3, .neo-dark-card h3 {
+  color: var(--mr1-gold-bright) !important;
+}
+
+.neo-window-card .p-3\.5, .neo-window-card .p-4 {
+  color: var(--mr1-ivory);
+}
+
+.neo-window-card, .neo-dark-card {
+  border-radius: var(--mr1-radius);
+}
+
+.neo-dark-card {
+  background: linear-gradient(145deg, rgba(22, 52, 59, .98), rgba(13, 34, 40, .98));
+}
+
+[class*="bg-[#1A1B22]"], [class*="bg-[#1F2026]"], [class*="bg-[#252630]"],
+[class*="bg-[#242424]"], [class*="bg-[#1C1C1C]"] {
+  background-color: var(--mr1-panel) !important;
+}
+
+[class*="text-[#7E78D2]"], [class*="text-[#9B5DE5]"] {
+  color: var(--mr1-gold) !important;
+}
+
+[class*="text-[#E2CEAD]"], [class*="text-[#DEC79B]"] {
+  color: var(--mr1-gold-bright) !important;
+}
+
+[class*="text-[#A9A297]"], [class*="text-[#9E988E]"] {
+  color: var(--mr1-muted) !important;
+}
+
+[class*="border-[#7E78D2]"], [class*="border-[#C5B091]"],
+[class*="border-[#D5C3A6]"] {
+  border-color: var(--mr1-line) !important;
+}
+
+[class*="from-[#7E78D2]"] {
+  --tw-gradient-from: #A98643 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(169 134 67 / 0) var(--tw-gradient-to-position) !important;
+}
+[class*="to-[#9B5DE5]"] {
+  --tw-gradient-to: #DDBB69 var(--tw-gradient-to-position) !important;
+}
+[class*="accent-[#7E78D2]"] { accent-color: var(--mr1-gold) !important; }
+
+select, input:not([type="checkbox"]):not([type="radio"]), textarea {
+  min-height: 42px;
+  border-color: rgba(221, 187, 105, .22) !important;
+  border-radius: 14px;
+  background-color: rgba(5, 19, 24, .55) !important;
+  color: var(--mr1-ivory) !important;
+}
+select option {
+  background: #10272E;
+  color: var(--mr1-ivory);
+}
+
+/* Buttons: calm gold emphasis, consistent touch targets */
+button {
+  touch-action: manipulation;
+}
+.mr1-home-screen button, .mr1-settings-screen button,
+.mr1-prayer-screen button, .mr1-azkar-screen button {
+  transition: transform .18s ease, border-color .18s ease,
+    background-color .18s ease, box-shadow .18s ease;
+}
+.mr1-home-screen button:active, .mr1-settings-screen button:active,
+.mr1-prayer-screen button:active, .mr1-azkar-screen button:active {
+  transform: scale(.975);
+}
+
+/* Home screen */
+.mr1-home-screen {
+  gap: 22px !important;
+  padding-top: 4px;
+}
+
+.mr1-home-screen > div:first-child {
+  min-height: 90px;
+  align-items: center;
+}
+
+.mr1-home-screen > div:first-child h2 {
+  line-height: 1.15;
+  letter-spacing: .01em;
+}
+
+.mr1-home-screen .mr1-prayer-hero {
+  min-height: 270px;
+  border: 1px solid rgba(221, 187, 105, .28);
+  border-radius: 30px;
+  background: #10272E;
+  box-shadow: 0 24px 54px rgba(0,0,0,.34);
+}
+
+.mr1-home-screen .mr1-prayer-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.54) saturate(.72) contrast(1.08);
+}
+
+.mr1-home-screen .mr1-prayer-hero > div:last-child {
+  padding: 21px;
+}
+
+.mr1-home-screen .mr1-prayer-hero h3 {
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  text-shadow: 0 3px 20px rgba(0,0,0,.45);
+}
+
+.mr1-home-screen .mr1-resume-card,
+.mr1-home-screen .mr1-daily-ayah,
+.mr1-home-screen .mr1-daily-tasbih {
+  padding: 18px;
+  border-radius: 25px;
+}
+
+.mr1-home-screen .mr1-resume-card {
+  min-height: 108px;
+  border-color: rgba(221,187,105,.31);
+}
+
+.mr1-home-screen .mr1-resume-card > div:first-child > div:first-child {
+  background: rgba(221,187,105,.13) !important;
+  border-color: rgba(221,187,105,.26) !important;
+  color: var(--mr1-gold-bright) !important;
+}
+
+.mr1-home-screen .mr1-daily-ayah {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(221,187,105,.25);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(221,187,105,.13), transparent 70%),
+    linear-gradient(145deg, #17343B, #0E252B);
+}
+
+.mr1-home-screen .mr1-daily-ayah p.font-quran {
+  font-size: clamp(1.28rem, 4.8vw, 1.6rem);
+  line-height: 2.15;
+  color: #F4F0E6;
+}
+
+.mr1-home-screen .mr1-daily-tasbih {
+  border-color: rgba(221,187,105,.22);
+}
+
+.mr1-home-screen .mr1-daily-tasbih > button {
+  width: 66px;
+  height: 66px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #E8CC82, #B88F45) !important;
+  color: #10252B !important;
+  box-shadow: 0 9px 24px rgba(0,0,0,.25);
+}
+
+.mr1-home-screen .grid.grid-cols-4 > button {
+  min-height: 112px;
+  border: 1px solid rgba(221,187,105,.15);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #17343B, #10272E);
+  box-shadow: 0 12px 26px rgba(0,0,0,.15);
+}
+.mr1-home-screen .grid.grid-cols-4 > button > div {
+  border-color: rgba(221,187,105,.24) !important;
+  background: rgba(221,187,105,.11) !important;
+  color: var(--mr1-gold-bright) !important;
+}
+
+/* Settings */
+.mr1-settings-screen {
+  gap: 19px !important;
+  max-width: 680px !important;
+}
+.mr1-settings-screen > div:first-child {
+  min-height: 112px;
+  border: 1px solid var(--mr1-line);
+  border-radius: 28px;
+  background: linear-gradient(145deg, #173A40, #0D242A);
+  box-shadow: var(--mr1-shadow);
+}
+.mr1-settings-group {
+  padding: 18px !important;
+  gap: 16px !important;
+}
+.mr1-settings-group > div:first-child {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--mr1-line);
+}
+.mr1-settings-group > div:first-child svg {
+  color: var(--mr1-gold-bright) !important;
+}
+.mr1-settings-group > div:first-child h3 {
+  color: var(--mr1-gold-bright) !important;
+  font-size: 1.04rem;
+}
+.mr1-settings-group label {
+  color: var(--mr1-muted);
+}
+.mr1-settings-group input[type="checkbox"] {
+  width: 45px;
+  height: 25px;
+  appearance: none;
+  border: 1px solid rgba(159,181,180,.42);
+  border-radius: 999px;
+  background: #273F44;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.mr1-settings-group input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #A5B6B4;
+  transition: transform .2s ease, background .2s ease;
+}
+.mr1-settings-group input[type="checkbox"]:checked {
+  background: var(--mr1-gold);
+  border-color: var(--mr1-gold);
+}
+.mr1-settings-group input[type="checkbox"]:checked::after {
+  background: #10252B;
+  transform: translateX(-19px);
+}
+.mr1-settings-screen > button:first-of-type {
+  min-height: 54px;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #A98643, #E0BF70) !important;
+  color: #10252B !important;
+  box-shadow: 0 12px 28px rgba(169,134,67,.2);
+}
+.mr1-settings-screen > button:nth-of-type(2) {
+  min-height: 48px;
+  border-radius: 17px;
+  border-color: rgba(221,187,105,.2);
+  color: var(--mr1-gold-bright) !important;
+}
+.mr1-settings-screen > div:last-child {
+  border: 1px solid var(--mr1-line);
+  border-radius: 22px;
+  background: rgba(12,31,37,.76);
+  padding: 18px;
+}
+
+/* Prayer timetable */
+.mr1-prayer-screen {
+  gap: 20px !important;
+}
+.mr1-prayer-screen .neo-window-card {
+  border: 1px solid rgba(221,187,105,.25);
+  background: linear-gradient(145deg, #17343B, #10272E);
+  box-shadow: var(--mr1-shadow);
+}
+.mr1-prayer-screen .neo-window-card > div:first-child {
+  background: rgba(221,187,105,.09) !important;
+  color: var(--mr1-gold-bright);
+}
+.mr1-prayer-screen .neo-window-card p,
+.mr1-prayer-screen .neo-window-card span {
+  color: inherit;
+}
+.mr1-prayer-screen .neo-window-card .marker-highlight {
+  background: rgba(221,187,105,.14);
+  color: var(--mr1-gold-bright);
+}
+.mr1-prayer-screen .neo-dark-card {
+  padding: 19px;
+}
+.mr1-prayer-screen .neo-dark-card h3 {
+  font-size: 1.05rem;
+}
+.mr1-prayer-screen svg {
+  color: var(--mr1-gold);
+}
+.mr1-prayer-screen .neo-dark-card button,
+.mr1-prayer-screen .neo-window-card button {
+  border-color: rgba(221,187,105,.24);
+}
+.mr1-prayer-screen .neo-dark-card .grid > div {
+  border-radius: 18px;
+}
+
+/* Adhkar, categories and tasbih */
+.mr1-azkar-screen {
+  gap: 20px !important;
+}
+.mr1-azkar-screen .neo-dark-card,
+.mr1-azkar-screen .neo-window-card {
+  border-radius: 25px;
+  box-shadow: var(--mr1-shadow);
+}
+.mr1-azkar-screen .neo-dark-card h2,
+.mr1-azkar-screen .neo-dark-card h3 {
+  color: var(--mr1-gold-bright) !important;
+}
+.mr1-azkar-screen input[type="text"] {
+  min-height: 46px;
+  padding-inline: 44px 14px;
+  border-radius: 999px;
+  border-color: rgba(221,187,105,.2) !important;
+  background: rgba(4,17,22,.55) !important;
+}
+.mr1-azkar-screen .grid > div.group {
+  border-radius: 22px;
+  border-width: 1px;
+  border-color: rgba(221,187,105,.19);
+  background: linear-gradient(145deg, #17343B, #10272E) !important;
+  color: var(--mr1-ivory) !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.16);
+}
+.mr1-azkar-screen .grid > div.group p {
+  color: inherit;
+}
+.mr1-azkar-screen .grid > div.group button {
+  border-radius: 12px;
+}
+.mr1-azkar-screen .grid > div.group button:last-child {
+  background: linear-gradient(145deg, #E8CC82, #B88F45) !important;
+  color: #10252B !important;
+}
+.mr1-azkar-screen .neo-window-card {
+  background: linear-gradient(145deg, #17343B, #10272E);
+}
+.mr1-azkar-screen .neo-window-card p {
+  color: var(--mr1-ivory);
+}
+
+/* Hadith library */
+.mr1-hadith-screen {
+  gap: 20px !important;
+}
+.mr1-hadith-screen .neo-window-card {
+  border-color: rgba(221,187,105,.25);
+  background: linear-gradient(145deg, #17343B, #10272E);
+}
+.mr1-hadith-screen .neo-window-card > div:first-child {
+  background: rgba(221,187,105,.08) !important;
+}
+.mr1-hadith-screen .neo-window-card p.font-quran {
+  border: 1px solid rgba(221,187,105,.19);
+  border-radius: 19px;
+  background: rgba(5,18,23,.38) !important;
+  color: var(--mr1-ivory) !important;
+}
+.mr1-hadith-screen .neo-dark-card {
+  border-radius: 22px;
+}
+.mr1-hadith-screen .grid > div {
+  border-radius: 22px;
+}
+
+/* Mushaf controls receive the app identity; the Quran page itself stays true
+   to its selectable text, font metrics and parchment/dark reading themes. */
+.mushaf-reader {
+  max-width: 500px;
+}
+.mushaf-toolbar {
+  padding: 5px 2px 16px;
+}
+.mushaf-button, .mushaf-icon-button, .mushaf-juz-select select {
+  min-height: 40px;
+  height: 40px;
+  border-color: rgba(221,187,105,.26);
+  background: linear-gradient(145deg, #17343B, #10272E);
+  color: var(--mr1-ivory);
+  border-radius: 999px;
+}
+.mushaf-button:hover, .mushaf-icon-button:hover {
+  color: var(--mr1-gold-bright);
+  background: rgba(221,187,105,.12);
+}
+.mushaf-button.is-active {
+  color: #10252B;
+  background: var(--mr1-gold);
+}
+.mushaf-offline-note {
+  padding: 9px 12px;
+  border: 1px solid rgba(221,187,105,.14);
+  border-radius: 14px;
+  background: rgba(18,42,49,.72);
+}
+
+/* Forms and small-screen ergonomics */
+.mr1-settings-screen select,
+.mr1-prayer-screen select,
+.mr1-azkar-screen select,
+.mr1-hadith-screen input {
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .mr1-screen-frame {
+    padding-inline: 13px;
+    padding-top: 12px;
+  }
+  .mr1-home-screen {
+    gap: 17px !important;
+  }
+  .mr1-home-screen .mr1-prayer-hero {
+    min-height: 250px;
+  }
+  .mr1-home-screen .mr1-prayer-hero > div:last-child {
+    padding: 16px;
+  }
+  .mr1-settings-group {
+    padding: 15px !important;
+    border-radius: 22px;
+  }
+  .mr1-prayer-screen .neo-window-card .p-3\.5,
+  .mr1-prayer-screen .neo-window-card .p-4 {
+    padding: 14px;
+  }
+  .mr1-azkar-screen .grid {
+    gap: 11px;
+  }
+  .mr1-home-screen .grid.grid-cols-4 {
+    gap: 8px;
+  }
+  .mr1-home-screen .grid.grid-cols-4 > button {
+    min-height: 102px;
+    padding: 10px 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
