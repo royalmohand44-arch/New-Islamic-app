@@ -189,6 +189,25 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
   const [isLooping, setIsLooping] = useState<boolean>(false);
   const [playingAyahGlobal, setPlayingAyahGlobal] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; at: number } | null>(null);
+
+  // Natural book-like page turning: horizontal finger swipes change one page.
+  const handleMushafTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    const touch = event.changedTouches[0];
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY, at: Date.now() };
+  };
+
+  const handleMushafTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Date.now() - start.at > 900 || Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    if (dx < 0) goToNextPage();
+    else goToPrevPage();
+  };
 
   // Quick Surah Drawer
   const [showDrawer, setShowDrawer] = useState<boolean>(false);
@@ -698,7 +717,7 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
     <div
       className={`mushaf-reader ${
         mushafFont === 'amiri' ? 'mushaf-reader--amiri' : ''
-      } ${isDark ? 'mushaf-page--dark' : 'mushaf-page--light'} relative min-h-[82vh] flex flex-col animate-fade-slide pb-20`}
+      } ${isDark ? 'mushaf-page--dark' : 'mushaf-page--light'} mushaf-reader--immersive relative min-h-[82vh] flex flex-col animate-fade-slide pb-20`}
       style={{ '--mushaf-scale': mushafScale } as React.CSSProperties}
     >
       {/* Minimal page controls */}
@@ -885,7 +904,10 @@ export const MushafPagesReader = React.memo(function MushafPagesReader() {
           isDark ? 'mushaf-page--dark' : 'mushaf-page--light'
         }`}
         role="region"
-        aria-label="صفحة القرآن الكريم"
+        aria-label="صفحة القرآن الكريم — اسحب يمينًا أو يسارًا لتقليب الصفحة"
+        onTouchStart={handleMushafTouchStart}
+        onTouchEnd={handleMushafTouchEnd}
+        onTouchCancel={() => { swipeStartRef.current = null; }}
       >
         <div className="mushaf-header">
           <span className="mushaf-header__juz">
