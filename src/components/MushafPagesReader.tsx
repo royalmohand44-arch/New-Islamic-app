@@ -22,7 +22,7 @@ import {
   QURAN_RECITERS,
 } from '../data/islamicData';
 import { toArabicDigits } from './NeoDesignPrimitives';
-import { MR1BrandLogo } from './MR1BrandLogo';
+import './mushafReader.css';
 
 interface MushafAyah {
   number: number;
@@ -306,69 +306,67 @@ export const MushafPagesReader: React.FC = () => {
   );
 
   return (
-    <div className="relative min-h-[82vh] flex flex-col justify-between select-none animate-fade-slide pb-20">
-      {/* Top Floating App Bar (Discreet Minimal Controls) */}
-      <div className="flex items-center justify-between px-3 py-2 bg-black/40 backdrop-blur-md rounded-2xl border border-white/5 mb-3">
-        <div className="flex items-center gap-2">
-          {/* Quick Surahs Drawer Trigger */}
+    <div
+      className={`mushaf-reader ${
+        isDark ? 'mushaf-page--dark' : 'mushaf-page--light'
+      } relative min-h-[82vh] flex flex-col animate-fade-slide pb-20`}
+    >
+      {/* Minimal page controls */}
+      <div className="mushaf-toolbar">
+        <div className="mushaf-toolbar__group">
           <button
             onClick={() => setShowDrawer(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#E2CEAD] border border-white/10 text-xs font-bold transition-all cursor-pointer"
+            className="mushaf-button"
+            aria-label="فهرس السور"
           >
             <LayoutGrid size={14} />
             <span>فهرس السور</span>
           </button>
 
-          {/* Quick Juz Select */}
-          <select
-            value={juzNum}
-            onChange={(e) => {
-              const jNum = parseInt(e.target.value, 10);
-              const meta = JUZ_START_PAGES.find((j) => j.juz === jNum);
-              if (meta) setCurrentPage(meta.page);
-            }}
-            className="bg-black/50 text-[#F7F5F0] text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/10 outline-none cursor-pointer"
-          >
-            {JUZ_START_PAGES.map((j) => (
-              <option key={j.juz} value={j.juz}>
-                الجزء {toArabicDigits(j.juz)}
-              </option>
-            ))}
-          </select>
+          <div className="mushaf-juz-select">
+            <select
+              value={juzNum}
+              onChange={(e) => {
+                const jNum = parseInt(e.target.value, 10);
+                const meta = JUZ_START_PAGES.find((j) => j.juz === jNum);
+                if (meta) setCurrentPage(meta.page);
+              }}
+              aria-label="اختيار الجزء"
+            >
+              {JUZ_START_PAGES.map((j) => (
+                <option key={j.juz} value={j.juz}>
+                  الجزء {toArabicDigits(j.juz)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        {/* Center: Bookmark Quick Indicator */}
-        <div className="flex items-center gap-1.5">
-          {bookmarkedPage === currentPage && (
-            <span className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#7E78D2]/20 text-[#7E78D2] border border-[#7E78D2]/40">
-              <Bookmark size={10} className="fill-current" />
-              <span>المحفوظة</span>
-            </span>
-          )}
-        </div>
-
-        {/* Right Actions: Dark/Light Mode, Reciter, Bookmark */}
-        <div className="flex items-center gap-1.5">
+        <div className="mushaf-toolbar__group">
           <button
             onClick={() =>
               setPaperTheme((t) => (t === 'dark' ? 'parchment' : 'dark'))
             }
-            className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#E2CEAD] border border-white/10 cursor-pointer"
+            className="mushaf-icon-button"
             title="تبديل الوضع الليلي / النهاري"
+            aria-label="تبديل الوضع الليلي / النهاري"
           >
             {isDark ? <Sun size={15} /> : <Moon size={15} />}
           </button>
 
           <button
             onClick={() => handleSaveBookmark()}
-            className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#E2CEAD] border border-white/10 cursor-pointer"
+            className={`mushaf-icon-button ${
+              bookmarkedPage === currentPage ? 'is-active' : ''
+            }`}
             title="حفظ موضع القراءة"
+            aria-label="حفظ موضع القراءة"
           >
             <Bookmark
               size={15}
               className={
                 bookmarkedPage === currentPage
-                  ? 'fill-[#7E78D2] text-[#7E78D2]'
+                  ? 'fill-current text-[#C9A96A]'
                   : ''
               }
             />
@@ -376,175 +374,114 @@ export const MushafPagesReader: React.FC = () => {
         </div>
       </div>
 
-      {/* ========================================================
-          THE AUTHENTIC MADINAH MUSHAF PAGE (Exactly like Image #1)
-          - Deep Dark Tone: #131418 with high contrast soft white Uthmani text
-          - Top Header: Right = Surah Name ("البقرة"), Left = Juz ("الجزء الثاني")
-          - Completely Pure Body: Justified Quran Verses with Stop Signs
-          - Bottom Center: Ornate Oval Cartouche with Page Number
-          ======================================================== */}
+      {/* Traditional Madinah Mushaf page */}
       <div
-        className={`relative w-full max-w-2xl mx-auto rounded-3xl p-4 sm:p-7 transition-all duration-300 shadow-2xl border ${
-          isDark
-            ? 'bg-[#131417] text-[#EDE8DF] border-[#2E313A] shadow-[0_20px_50px_rgba(0,0,0,0.8)]'
-            : 'bg-[#FBF8F1] text-[#1A1815] border-[#C5B091] shadow-xl'
+        className={`mushaf-page ${
+          isDark ? 'mushaf-page--dark' : 'mushaf-page--light'
         }`}
+        role="region"
+        aria-label="صفحة القرآن الكريم"
       >
-        {/* Top Header Margin Bar (Exactly like Image #1) */}
-        <div
-          className={`flex items-center justify-between pb-3 mb-4 border-b text-xs sm:text-sm font-amiri font-bold select-none ${
-            isDark
-              ? 'border-white/10 text-[#8E94A0]'
-              : 'border-[#D4C1A3] text-[#4E3E28]'
-          }`}
-        >
-          {/* Top Right: Surah Name */}
-          <div className="font-bold tracking-wide text-sm sm:text-base">
-            {currentSurah}
-          </div>
-
-          {/* Discreet Logo Watermark */}
-          <div className="flex items-center gap-1 opacity-40">
-            <MR1BrandLogo className="w-3.5 h-3.5" />
-            <span className="font-pixel text-[10px]">MR1</span>
-          </div>
-
-          {/* Top Left: Juz Name */}
-          <div className="font-bold tracking-wide text-sm sm:text-base">
+        <div className="mushaf-header">
+          <span className="mushaf-header__juz">
             الجزء {toArabicDigits(juzNum)}
-          </div>
+          </span>
+          <span className="mushaf-header__mark" aria-hidden="true" />
+          <span className="mushaf-header__surah">{currentSurah}</span>
         </div>
 
-        {/* Loading / Error / Main Verse Flow */}
         {loadingPage ? (
-          <div className="min-h-[520px] flex flex-col items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-full border-3 border-[#7E78D2] border-t-transparent animate-spin" />
-            <p className="font-quran text-lg opacity-80">جاري فتح الصفحة...</p>
+          <div className="mushaf-loading">
+            <div className="mushaf-spinner" />
+            <p className="font-quran text-lg">جاري فتح الصفحة...</p>
           </div>
         ) : pageError ? (
-          <div className="min-h-[520px] flex flex-col items-center justify-center gap-3 text-center">
+          <div className="mushaf-error">
             <p className="text-red-400 text-sm font-bold">{pageError}</p>
             <button
               onClick={() => setCurrentPage((p) => p)}
-              className="px-4 py-2 rounded-xl bg-[#7E78D2] text-white text-xs font-bold"
+              className="mushaf-retry"
             >
               إعادة المحاولة
             </button>
           </div>
         ) : (
-          <div className="min-h-[520px] flex flex-col justify-between py-2">
-            <div className="space-y-4">
-              {surahBlocks.map((block) => {
-                const startsOnThisPage = block.ayahs[0]?.numberInSurah === 1;
-                const showBismillah =
-                  startsOnThisPage &&
-                  block.surah.number !== 1 &&
-                  block.surah.number !== 9;
+          <div className="mushaf-body">
+            {surahBlocks.map((block, blockIndex) => {
+              const startsOnThisPage = block.ayahs[0]?.numberInSurah === 1;
+              const showBismillah =
+                startsOnThisPage &&
+                block.surah.number !== 1 &&
+                block.surah.number !== 9;
 
-                return (
-                  <div key={block.surah.number} className="space-y-3">
-                    {/* Surah Ornamental Header Banner */}
-                    {startsOnThisPage && (
-                      <div
-                        className={`my-3 py-2 px-4 rounded-2xl border text-center relative overflow-hidden ${
-                          isDark
-                            ? 'bg-[#1C1E26] border-[#313645] text-[#E2CEAD]'
-                            : 'bg-[#EFE3CE] border-[#B89B6E] text-[#1C1C1C]'
-                        }`}
-                      >
-                        <h4 className="font-quran text-xl sm:text-2xl font-bold tracking-wide">
-                          سورة {block.surah.name}
-                        </h4>
-                      </div>
-                    )}
-
-                    {/* Bismillah Line */}
-                    {showBismillah && (
-                      <div
-                        className={`text-center font-quran text-2xl sm:text-3xl py-2 ${
-                          isDark ? 'text-[#E2CEAD]' : 'text-[#2B2114]'
-                        }`}
-                      >
-                        {BISMILLAH}
-                      </div>
-                    )}
-
-                    {/* The Pure Quran Page Verses (Click Ayah -> Bottom Sheet) */}
-                    <div
-                      className="font-quran text-justify leading-[2.65] sm:leading-[2.85] tracking-normal select-text text-xl sm:text-[23px]"
-                      style={{ textAlignLast: 'justify' }}
-                    >
-                      {block.ayahs.map((ayah) => {
-                        const isSelected = activeAyah?.number === ayah.number;
-                        const isCurrentlyPlaying =
-                          playingAyahGlobal === ayah.number;
-                        const cleanText = stripLeadingBismillah(
-                          ayah.text,
-                          block.surah.number,
-                          ayah.numberInSurah
-                        );
-
-                        return (
-                          <span
-                            key={ayah.number}
-                            onClick={() => {
-                              setActiveAyah(ayah);
-                            }}
-                            className={`inline cursor-pointer rounded-lg px-1 py-0.5 transition-all duration-200 ${
-                              isCurrentlyPlaying
-                                ? 'bg-[#7E78D2]/35 text-[#9D97F7] ring-1 ring-[#7E78D2]'
-                                : isSelected
-                                ? isDark
-                                  ? 'bg-[#E2CEAD]/20 text-[#E2CEAD] ring-1 ring-[#E2CEAD]/40'
-                                  : 'bg-[#DEC79B]/70 text-[#14110C]'
-                                : isDark
-                                ? 'hover:bg-white/5'
-                                : 'hover:bg-[#E2CEAD]/30'
-                            }`}
-                          >
-                            <span>{cleanText} </span>
-                            {/* Authentic Ayah End Star Medallion ﴿٢١١﴾ */}
-                            <span
-                              className={`inline-flex items-center justify-center mx-1 px-1.5 py-0.5 rounded-full text-sm font-amiri font-bold select-none transition-transform hover:scale-110 ${
-                                isCurrentlyPlaying
-                                  ? 'bg-[#7E78D2] text-white'
-                                  : isSelected
-                                  ? 'bg-[#E2CEAD] text-[#1C1C1C]'
-                                  : isDark
-                                  ? 'text-[#C5B091] bg-white/5 border border-white/10'
-                                  : 'text-[#5C4B33] bg-[#E2CEAD]/60 border border-[#B89B6E]'
-                              }`}
-                            >
-                              ﴿{toArabicDigits(ayah.numberInSurah)}﴾
-                            </span>{' '}
-                          </span>
-                        );
-                      })}
+              return (
+                <div key={block.surah.number} className="mushaf-surah">
+                  {blockIndex > 0 && (
+                    <div className="mushaf-surah-divider" aria-hidden="true">
+                      <span />
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  )}
 
-            {/* Bottom Ornate Oval Cartouche with Page Number (Identical to Image #1) */}
-            <div className="pt-6 mt-4 flex items-center justify-center">
-              <div
-                className={`relative px-5 py-1.5 rounded-full border flex items-center justify-center shadow-md select-none transition-transform hover:scale-105 ${
-                  isDark
-                    ? 'bg-[#1D1F26] border-white/15 text-[#9DA3B0]'
-                    : 'bg-[#EFE3CE] border-[#C5B091] text-[#4E3E28]'
-                }`}
-              >
-                {/* Oval flanking decorative wings */}
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7E78D2] ml-2" />
-                <span className="font-num text-sm sm:text-base font-bold tracking-widest text-[#F7F5F0]">
-                  {toArabicDigits(currentPage)}
-                </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#7E78D2] mr-2" />
-              </div>
-            </div>
+                  {startsOnThisPage && (
+                    <div className="mushaf-surah-heading">
+                      <span className="mushaf-rule" />
+                      <span className="mushaf-diamond" />
+                      <span className="mushaf-surah-heading__text">
+                        سورة {block.surah.name}
+                      </span>
+                      <span className="mushaf-diamond" />
+                      <span className="mushaf-rule" />
+                    </div>
+                  )}
+
+                  {showBismillah && (
+                    <div className="mushaf-bismillah">{BISMILLAH}</div>
+                  )}
+
+                  <div className="mushaf-verses">
+                    {block.ayahs.map((ayah) => {
+                      const isSelected = activeAyah?.number === ayah.number;
+                      const isCurrentlyPlaying =
+                        playingAyahGlobal === ayah.number;
+                      const cleanText = stripLeadingBismillah(
+                        ayah.text,
+                        block.surah.number,
+                        ayah.numberInSurah
+                      );
+
+                      return (
+                        <span
+                          key={ayah.number}
+                          onClick={() => {
+                            setActiveAyah(ayah);
+                          }}
+                          className={`mushaf-ayah ${
+                            isCurrentlyPlaying ? 'is-playing' : ''
+                          } ${isSelected ? 'is-selected' : ''}`}
+                        >
+                          <span>{cleanText}</span>
+                          <span
+                            className="mushaf-ayah__marker"
+                            aria-hidden="true"
+                          >
+                            {toArabicDigits(ayah.numberInSurah)}
+                          </span>
+                          {' '}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
+
+        <div className="mushaf-footer">
+          <div className="mushaf-page-number" aria-label={`صفحة ${toArabicDigits(currentPage)}`}>
+            {toArabicDigits(currentPage)}
+          </div>
+        </div>
 
         {/* Discreet Side Page-Turn Buttons (Invisible edge tap areas for mobile) */}
         <button
@@ -553,7 +490,7 @@ export const MushafPagesReader: React.FC = () => {
           className="absolute right-0 top-16 bottom-16 w-10 sm:w-12 flex items-center justify-start pr-1 opacity-0 hover:opacity-80 transition-opacity disabled:pointer-events-none cursor-pointer"
           title="الصفحة السابقة"
         >
-          <div className="p-1 rounded-full bg-black/60 text-[#E2CEAD]">
+          <div className="p-1 rounded-full bg-black/60 text-[#C9A96A]">
             <ChevronRight size={18} />
           </div>
         </button>
@@ -564,7 +501,7 @@ export const MushafPagesReader: React.FC = () => {
           className="absolute left-0 top-16 bottom-16 w-10 sm:w-12 flex items-center justify-end pl-1 opacity-0 hover:opacity-80 transition-opacity disabled:pointer-events-none cursor-pointer"
           title="الصفحة التالية"
         >
-          <div className="p-1 rounded-full bg-black/60 text-[#E2CEAD]">
+          <div className="p-1 rounded-full bg-black/60 text-[#C9A96A]">
             <ChevronLeft size={18} />
           </div>
         </button>
