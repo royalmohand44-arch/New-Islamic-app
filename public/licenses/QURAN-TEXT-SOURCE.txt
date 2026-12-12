@@ -1,0 +1,23 @@
+Quran text source
+=================
+
+The page text bundled in public/data/quran-pages.json is extracted from:
+
+  Tanzil Quran Text (Uthmani, Version 1.1)
+  Copyright (C) 2007-2026 Tanzil Project
+  License: Creative Commons Attribution 3.0
+  https://tanzil.net/
+
+The text is stored unmodified apart from extracting each ayah's text and
+associating it with the printed page layout. The Tanzil notice reproduced in
+the source file is retained here:
+
+  Permission is granted to copy and distribute verbatim copies of this
+  text, but CHANGING IT IS NOT ALLOWED. This Quran text can be used in any
+  website or application, provided that its source (Tanzil Project) is
+  clearly indicated, and a link is made to tanzil.net to enable users to
+  keep track of changes.
+
+The page assignment (which ayah appears on which printed page) is derived
+from public/data/mushaf-lines.json, whose layout source is documented in
+MUSHAF-LAYOUT-SOURCE.txt.

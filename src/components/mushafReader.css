@@ -102,6 +102,23 @@
   opacity: 0.85;
 }
 
+.mushaf-offline-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 2px 12px;
+  color: var(--mushaf-muted, #A3947A);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mushaf-offline-note svg {
+  opacity: 0.8;
+  flex-shrink: 0;
+}
+
 .mushaf-juz-select {
   position: relative;
   min-width: 0;

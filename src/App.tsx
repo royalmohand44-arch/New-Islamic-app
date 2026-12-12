@@ -3,6 +3,11 @@ import { MR1BrandLogo } from './components/MR1BrandLogo';
 import { InstagramIcon } from './components/NeoDesignPrimitives';
 import { MushafPagesReader } from './components/MushafPagesReader';
 import { PrayerTimesSection } from './components/PrayerTimesSection';
+import {
+  formatPrayerTime12,
+  usePrayerTimes,
+} from './hooks/usePrayerTimes';
+import { useAdhanNotifications } from './hooks/useAdhanNotifications';
 import { AzkarAndTasbihSection } from './components/AzkarAndTasbihSection';
 import { HadithSection } from './components/HadithSection';
 import { HomeMobileScreen } from './components/HomeMobileScreen';
@@ -17,6 +22,8 @@ const INSTAGRAM_URL =
 export function App() {
   const [currentTab, setCurrentTab] = useState<MobileTab>('home');
   const [showLesson, setShowLesson] = useState<boolean>(false);
+  const prayer = usePrayerTimes();
+  useAdhanNotifications(prayer.nextPrayer.name, prayer.nextPrayer.time);
 
   // Adhan Fullscreen Modal State
   const [adhanModalOpen, setAdhanModalOpen] = useState<boolean>(false);
@@ -97,6 +104,10 @@ export function App() {
               <HomeMobileScreen
                 onNavigate={(tab) => setCurrentTab(tab)}
                 onOpenAdhan={handleOpenAdhan}
+                nextPrayerName={prayer.nextPrayer.name}
+                nextPrayerTime={formatPrayerTime12(prayer.nextPrayer.time)}
+                remainingText={prayer.nextPrayer.remainingText}
+                cityLabel={prayer.selectedCity.label.split('(')[0].trim()}
               />
             )}
 
@@ -104,7 +115,10 @@ export function App() {
 
             {currentTab === 'prayers' && (
               <div className="space-y-6 animate-fade-slide pb-24">
-                <PrayerTimesSection onOpenAdhanModal={handleOpenAdhan} />
+                <PrayerTimesSection
+                  onOpenAdhanModal={handleOpenAdhan}
+                  prayer={prayer}
+                />
                 <HadithSection />
               </div>
             )}
@@ -137,7 +151,12 @@ export function App() {
         onClose={() => setAdhanModalOpen(false)}
         prayerName={adhanPrayerInfo.name}
         prayerTime={adhanPrayerInfo.time}
-        cityName="القاهرة، مصر"
+        cityName={prayer.selectedCity.label}
+        onOpenMushaf={() => {
+          setAdhanModalOpen(false);
+          setCurrentTab('mushaf');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
     </div>
   );

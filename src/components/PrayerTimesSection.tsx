@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
   MapPin,
   Compass,
@@ -10,7 +10,7 @@ import {
   Moon,
   Sparkles,
 } from 'lucide-react';
-import { ARAB_CITIES, CityOption } from '../data/islamicData';
+import { ARAB_CITIES } from '../data/islamicData';
 import {
   NeoWindowCard,
   SegmentedProgressBar,
@@ -18,170 +18,32 @@ import {
   VectorSelectionBox,
   toArabicDigits,
 } from './NeoDesignPrimitives';
-
-interface PrayerTimings {
-  Fajr: string;
-  Sunrise: string;
-  Dhuhr: string;
-  Asr: string;
-  Maghrib: string;
-  Isha: string;
-  Imsak?: string;
-  Midnight?: string;
-}
-
-interface HijriDateInfo {
-  date: string;
-  day: string;
-  weekday: { ar: string };
-  month: { ar: string; number: number };
-  year: string;
-}
-
-const FALLBACK_TIMINGS: PrayerTimings = {
-  Fajr: '04:42',
-  Sunrise: '06:09',
-  Dhuhr: '12:04',
-  Asr: '15:28',
-  Maghrib: '17:59',
-  Isha: '19:17',
-  Imsak: '04:32',
-  Midnight: '00:04',
-};
+import {
+  formatPrayerTime12,
+  PrayerTimings,
+  usePrayerTimes,
+} from '../hooks/usePrayerTimes';
 
 interface PrayerTimesSectionProps {
   onOpenAdhanModal?: (prayerName: string, prayerTime: string) => void;
+  prayer: ReturnType<typeof usePrayerTimes>;
 }
 
 export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
   onOpenAdhanModal,
+  prayer,
 }) => {
-  const [selectedCity, setSelectedCity] = useState<CityOption>(ARAB_CITIES[0]);
-  const [timings, setTimings] = useState<PrayerTimings>(FALLBACK_TIMINGS);
-  const [hijri, setHijri] = useState<HijriDateInfo>({
-    date: '14-09-1447',
-    day: '14',
-    weekday: { ar: 'الجمعة' },
-    month: { ar: 'رمضان', number: 9 },
-    year: '1447',
-  });
-  const [gregorianDate, setGregorianDate] = useState<string>('2026');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [nextPrayer, setNextPrayer] = useState<{
-    name: string;
-    key: keyof PrayerTimings;
-    time: string;
-    remainingText: string;
-    progressPct: number;
-  }>({
-    name: 'المغرب',
-    key: 'Maghrib',
-    time: '17:59',
-    remainingText: '٠١:٢٤:١٠',
-    progressPct: 72,
-  });
+  const {
+    selectedCity,
+    setSelectedCity,
+    timings,
+    hijri,
+    gregorianDate,
+    loading,
+    nextPrayer,
+    fetchTimings,
+  } = prayer;
 
-  const fetchTimings = async (cityObj: CityOption) => {
-    setLoading(true);
-    try {
-      const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(
-        cityObj.city
-      )}&country=${encodeURIComponent(cityObj.country)}&method=${cityObj.method}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Prayer time fetch error');
-      const json = await res.json();
-      if (json?.data?.timings) {
-        setTimings(json.data.timings);
-      }
-      if (json?.data?.date?.hijri) {
-        setHijri(json.data.date.hijri);
-      }
-      if (json?.data?.date?.gregorian?.date) {
-        setGregorianDate(json.data.date.gregorian.date);
-      }
-    } catch {
-      // Fallback
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTimings(selectedCity);
-  }, [selectedCity]);
-
-  useEffect(() => {
-    const prayerOrder: { key: keyof PrayerTimings; name: string }[] = [
-      { key: 'Fajr', name: 'الفجر' },
-      { key: 'Sunrise', name: 'الشروق' },
-      { key: 'Dhuhr', name: 'الظهر' },
-      { key: 'Asr', name: 'العصر' },
-      { key: 'Maghrib', name: 'المغرب' },
-      { key: 'Isha', name: 'العشاء' },
-    ];
-
-    const parseMinutes = (timeStr: string) => {
-      const clean = timeStr.split(' ')[0];
-      const [h, m] = clean.split(':').map(Number);
-      return (h || 0) * 60 + (m || 0);
-    };
-
-    const updateCountdown = () => {
-      const now = new Date();
-      const nowSeconds =
-        now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-      const nowMinutes = nowSeconds / 60;
-
-      let upcoming = prayerOrder[0];
-      let prevMinutes = parseMinutes(timings.Isha) - 24 * 60;
-      let nextMinutes = parseMinutes(timings.Fajr) + 24 * 60;
-
-      for (let i = 0; i < prayerOrder.length; i++) {
-        const pMin = parseMinutes(timings[prayerOrder[i].key] || '00:00');
-        if (pMin > nowMinutes) {
-          upcoming = prayerOrder[i];
-          nextMinutes = pMin;
-          prevMinutes =
-            i > 0
-              ? parseMinutes(timings[prayerOrder[i - 1].key] || '00:00')
-              : parseMinutes(timings.Isha) - 24 * 60;
-          break;
-        }
-      }
-
-      const diffSec = Math.max(0, Math.floor(nextMinutes * 60 - nowSeconds));
-      const hrs = String(Math.floor(diffSec / 3600)).padStart(2, '0');
-      const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
-      const secs = String(diffSec % 60).padStart(2, '0');
-
-      const totalWindow = Math.max(1, nextMinutes - prevMinutes);
-      const elapsed = Math.max(0, nowMinutes - prevMinutes);
-      const pct = Math.min(98, Math.max(8, Math.round((elapsed / totalWindow) * 100)));
-
-      setNextPrayer({
-        name: upcoming.name,
-        key: upcoming.key,
-        time: (timings[upcoming.key] || '00:00').split(' ')[0],
-        remainingText: toArabicDigits(`${hrs}:${mins}:${secs}`),
-        progressPct: pct,
-      });
-    };
-
-    updateCountdown();
-    const timer = setInterval(updateCountdown, 1000);
-    return () => clearInterval(timer);
-  }, [timings]);
-
-  const format12HourArabic = (time24: string) => {
-    const clean = (time24 || '00:00').split(' ')[0];
-    const [hStr, mStr] = clean.split(':');
-    const h = parseInt(hStr, 10);
-    const suffix = h >= 12 ? 'م' : 'ص';
-    const h12 = h % 12 === 0 ? 12 : h % 12;
-    return `${toArabicDigits(String(h12).padStart(2, '0'))}:${toArabicDigits(
-      mStr || '00'
-    )} ${suffix}`;
-  };
 
   const prayersList: {
     key: keyof PrayerTimings;
@@ -267,7 +129,7 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
                       صلاة {nextPrayer.name}
                     </VectorSelectionBox>
                     <span className="font-num font-bold text-base sm:text-lg text-[#7E78D2]">
-                      {format12HourArabic(nextPrayer.time)}
+                      {formatPrayerTime12(nextPrayer.time)}
                     </span>
                   </div>
                 </div>
@@ -287,7 +149,7 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
                       onClick={() =>
                         onOpenAdhanModal(
                           nextPrayer.name,
-                          format12HourArabic(nextPrayer.time)
+                          formatPrayerTime12(nextPrayer.time)
                         )
                       }
                       className="w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-[#7E78D2] to-[#9B5DE5] text-white text-xs font-bold shadow-md hover:opacity-90 transition-all cursor-pointer flex items-center justify-center gap-1.5"
@@ -353,7 +215,7 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
             />
             <SegmentedProgressBar
               badgeText="إمساك"
-              label={`الإمساك (${format12HourArabic(timings.Imsak || '04:32')})`}
+              label={`الإمساك (${formatPrayerTime12(timings.Imsak || '04:32')})`}
               percentage={100}
             />
             <SegmentedProgressBar
@@ -376,7 +238,7 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
           </div>
           <div className="flex items-center gap-1.5 text-xs text-[#9E988E]">
             <Compass size={13} className="text-[#7E78D2]" />
-            <span>منتصف الليل: {format12HourArabic(timings.Midnight || '00:04')}</span>
+            <span>منتصف الليل: {formatPrayerTime12(timings.Midnight || '00:04')}</span>
           </div>
         </div>
 
@@ -460,7 +322,7 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
                       fill="#A9A297"
                       className="text-[11px] font-num font-bold"
                     >
-                      {format12HourArabic(timings[p.key] || '00:00')}
+                      {formatPrayerTime12(timings[p.key] || '00:00')}
                     </text>
                   </g>
                 );
@@ -493,7 +355,7 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
                   </span>
                 </div>
                 <div className="font-num text-sm sm:text-base font-bold text-[#F7F5F0]">
-                  {format12HourArabic(timings[p.key] || '00:00')}
+                  {formatPrayerTime12(timings[p.key] || '00:00')}
                 </div>
               </div>
             );

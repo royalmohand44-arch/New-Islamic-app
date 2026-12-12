@@ -8,15 +8,24 @@ import {
   ExternalLink,
   ShieldCheck,
   Check,
+  Bell,
+  SlidersHorizontal,
+  Trash2,
 } from 'lucide-react';
 import { ARAB_CITIES, QURAN_RECITERS } from '../data/islamicData';
+import {
+  AppSettings,
+  DEFAULT_APP_SETTINGS,
+  loadAppSettings,
+  saveAppSettings,
+} from '../data/settings';
 import { MR1BrandLogo } from './MR1BrandLogo';
-import { InstagramIcon } from './NeoDesignPrimitives';
+import { InstagramIcon, toArabicDigits } from './NeoDesignPrimitives';
 
 const INSTAGRAM_URL =
   'https://www.instagram.com/iammuhannd?jplx=eTdkejRqMnBmYXc2';
 
-export const SettingsScreen: React.FC = () => {
+export const SettingsScreen = React.memo(function SettingsScreen() {
   const [selectedCity, setSelectedCity] = useState<string>(() => {
     return localStorage.getItem('mr1_pref_city') || 'cairo';
   });
@@ -32,16 +41,72 @@ export const SettingsScreen: React.FC = () => {
     );
   });
 
-  const [adhanNotifications, setAdhanNotifications] = useState<boolean>(true);
-  const [azkarReminders, setAzkarReminders] = useState<boolean>(true);
-  const [keepScreenOn, setKeepScreenOn] = useState<boolean>(true);
-  const [hapticVibration, setHapticVibration] = useState<boolean>(true);
+  const [settings, setSettings] = useState<AppSettings>(() => loadAppSettings());
+  const [notificationPermission, setNotificationPermission] = useState<
+    NotificationPermission | 'unsupported'
+  >(() => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    return Notification.permission;
+  });
   const [saveSuccess, setSaveSuccess] = useState<boolean>(false);
 
+  const isAndroidDevice =
+    typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+
+  const toggleSetting = (key: keyof AppSettings) => {
+    setSettings((previous) => ({ ...previous, [key]: !previous[key] }));
+  };
+
   const handleSaveSettings = () => {
+    saveAppSettings(settings);
     localStorage.setItem('mr1_pref_city', selectedCity);
     localStorage.setItem('mr1_reciter', selectedReciter);
     localStorage.setItem('mr1_mushaf_theme', mushafTheme);
+    localStorage.setItem('mr1_tasbih_target', String(settings.tasbihTarget));
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 2000);
+  };
+
+  const handleRequestNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    try {
+      const permission = await Notification.requestPermission();
+      setNotificationPermission(permission);
+    } catch {
+      // The user agent may block the request outside a secure context.
+    }
+  };
+
+  const handleOpenOverlaySettings = () => {
+    if (!isAndroidDevice) return;
+    // Android exposes overlay permission through the system settings screen;
+    // an app cannot grant it silently. Open the closest available screen and
+    // let the user enable "العرض فوق التطبيقات" for this app.
+    window.open(
+      'intent://#Intent;action=android.settings.SETTINGS;category=android.intent.category.DEFAULT;end',
+      '_system'
+    );
+  };
+
+  const handleResetSettings = () => {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(
+        'هل تريد إعادة تعيين كل الإعدادات إلى القيم الافتراضية؟'
+      )
+    ) {
+      return;
+    }
+    setSettings({ ...DEFAULT_APP_SETTINGS });
+    saveAppSettings({ ...DEFAULT_APP_SETTINGS });
+    try {
+      localStorage.setItem('mr1_tasbih_target', '33');
+      localStorage.setItem('mr1_azkar_translation', 'false');
+    } catch {
+      // Storage can be unavailable in private contexts.
+    }
     setSaveSuccess(true);
     setTimeout(() => setSaveSuccess(false), 2000);
   };
@@ -118,8 +183,8 @@ export const SettingsScreen: React.FC = () => {
             </div>
             <input
               type="checkbox"
-              checked={adhanNotifications}
-              onChange={(e) => setAdhanNotifications(e.target.checked)}
+              checked={settings.adhanNotifications}
+              onChange={() => toggleSetting('adhanNotifications')}
               className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
             />
           </div>
@@ -187,6 +252,23 @@ export const SettingsScreen: React.FC = () => {
               </button>
             </div>
           </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                عرض الترجمة مع الأذكار
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                إظهار الترجمة الإنجليزية أسفل كل ذكر
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.showAzkarTranslation}
+              onChange={() => toggleSetting('showAzkarTranslation')}
+              className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
+            />
+          </div>
         </div>
       </div>
 
@@ -211,8 +293,8 @@ export const SettingsScreen: React.FC = () => {
             </div>
             <input
               type="checkbox"
-              checked={keepScreenOn}
-              onChange={(e) => setKeepScreenOn(e.target.checked)}
+              checked={settings.keepScreenOn}
+              onChange={() => toggleSetting('keepScreenOn')}
               className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
             />
           </div>
@@ -228,10 +310,68 @@ export const SettingsScreen: React.FC = () => {
             </div>
             <input
               type="checkbox"
-              checked={hapticVibration}
-              onChange={(e) => setHapticVibration(e.target.checked)}
+              checked={settings.hapticVibration}
+              onChange={() => toggleSetting('hapticVibration')}
               className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
             />
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                دورة السبحة الافتراضية
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                عدد التسبيحات التي تُعدّ دورة واحدة
+              </span>
+            </div>
+            <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
+              {[33, 100, 1000].map((target) => (
+                <button
+                  key={target}
+                  onClick={() =>
+                    setSettings((previous) => ({
+                      ...previous,
+                      tasbihTarget: target,
+                    }))
+                  }
+                  className={`px-2.5 py-1 rounded-lg font-num text-xs font-bold transition-colors cursor-pointer ${
+                    settings.tasbihTarget === target
+                      ? 'bg-[#7E78D2] text-white'
+                      : 'text-[#E2CEAD] hover:text-white'
+                  }`}
+                >
+                  {toArabicDigits(target)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                الهدف اليومي
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                عدد التسبيحات المستهدف في اليوم
+              </span>
+            </div>
+            <select
+              value={settings.tasbihDailyGoal}
+              onChange={(e) =>
+                setSettings((previous) => ({
+                  ...previous,
+                  tasbihDailyGoal: parseInt(e.target.value, 10) || 100,
+                }))
+              }
+              className="bg-black/40 text-[#F7F5F0] text-xs font-bold rounded-xl px-2.5 py-1.5 border border-white/10 outline-none cursor-pointer"
+            >
+              {[50, 100, 200, 500, 1000].map((goal) => (
+                <option key={goal} value={goal}>
+                  {toArabicDigits(goal)}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex items-center justify-between">
@@ -245,11 +385,92 @@ export const SettingsScreen: React.FC = () => {
             </div>
             <input
               type="checkbox"
-              checked={azkarReminders}
-              onChange={(e) => setAzkarReminders(e.target.checked)}
+              checked={settings.azkarReminders}
+              onChange={() => toggleSetting('azkarReminders')}
               className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
             />
           </div>
+        </div>
+      </div>
+
+      {/* Group 4: Permissions & System Integration */}
+      <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-4 shadow-md">
+        <div className="flex items-center gap-2 pb-2 border-b border-white/10">
+          <Bell size={16} className="text-[#7E78D2]" />
+          <h3 className="font-bold text-sm sm:text-base text-[#F7F5F0]">
+            الإشعارات والتكامل مع النظام
+          </h3>
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                إشعارات الأذان
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                تنبيه عند دخول وقت الصلاة
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.adhanNotifications}
+              onChange={() => toggleSetting('adhanNotifications')}
+              className="w-5 h-5 accent-[#7E78D2] cursor-pointer"
+            />
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                حالة الإشعارات
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                {notificationPermission === 'granted'
+                  ? 'مفعّلة'
+                  : notificationPermission === 'denied'
+                    ? 'محظورة'
+                    : notificationPermission === 'unsupported'
+                      ? 'غير مدعومة في هذا المتصفح'
+                      : 'غير مفعّلة'}
+              </span>
+            </div>
+            <button
+              onClick={handleRequestNotifications}
+              disabled={
+                notificationPermission === 'granted' ||
+                notificationPermission === 'unsupported'
+              }
+              className="px-3 py-1.5 rounded-xl bg-[#7E78D2] text-white text-xs font-bold hover:opacity-90 disabled:opacity-40 cursor-pointer"
+            >
+              {notificationPermission === 'granted' ? 'مفعّلة' : 'تفعيل'}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-bold text-white">
+                العرض فوق التطبيقات
+              </span>
+              <span className="text-[11px] text-[#A9A297]">
+                لوحة تراكب مفيدة لشاشات الطبّ أو الطواف
+              </span>
+            </div>
+            <button
+              onClick={handleOpenOverlaySettings}
+              disabled={!isAndroidDevice}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1C1C1C] border border-white/10 text-[#E2CEAD] text-xs font-bold hover:border-[#7E78D2] disabled:opacity-40 cursor-pointer"
+            >
+              <SlidersHorizontal size={13} />
+              <span>فتح الإعدادات</span>
+            </button>
+          </div>
+
+          <p className="text-[10px] leading-relaxed text-[#A9A297]">
+            لا يمكن لموقع الويب أن يرسم فوق تطبيقات أخرى؛ يظهر الأذان في شاشة
+            كاملة داخل التطبيق، ويمكن تفعيل التراكب الحقيقي عند تغليفه
+            حزمةً أصلية لأندرويد.
+          </p>
         </div>
       </div>
 
@@ -269,6 +490,14 @@ export const SettingsScreen: React.FC = () => {
             <span>حفظ الإعدادات</span>
           </>
         )}
+      </button>
+
+      <button
+        onClick={handleResetSettings}
+        className="w-full py-3 rounded-xl bg-black/40 border border-white/10 text-[#E2CEAD] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <Trash2 size={15} />
+        <span>إعادة تعيين الإعدادات</span>
       </button>
 
       {/* Creator Credits & Instagram */}
@@ -298,4 +527,4 @@ export const SettingsScreen: React.FC = () => {
       </div>
     </div>
   );
-};
+});

@@ -19,11 +19,19 @@ import { SURAHS_META } from '../data/islamicData';
 interface HomeMobileScreenProps {
   onNavigate: (tab: 'home' | 'mushaf' | 'prayers' | 'azkar' | 'settings') => void;
   onOpenAdhan: (prayerName: string, prayerTime: string) => void;
+  nextPrayerName: string;
+  nextPrayerTime: string;
+  remainingText: string;
+  cityLabel: string;
 }
 
 export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
   onNavigate,
   onOpenAdhan,
+  nextPrayerName,
+  nextPrayerTime,
+  remainingText,
+  cityLabel,
 }) => {
   const [bookmarkedPage, setBookmarkedPage] = useState<number>(33);
   const [dailyDhikrCount, setDailyDhikrCount] = useState<number>(0);
@@ -82,7 +90,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
 
         {/* Live Adhan Trigger Button */}
         <button
-          onClick={() => onOpenAdhan('المغرب', '٠٥:٥٩ م')}
+          onClick={() => onOpenAdhan(nextPrayerName, nextPrayerTime)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#7E78D2] to-[#9B5DE5] text-white text-xs font-bold shadow-md hover:scale-105 transition-all cursor-pointer"
         >
           <Bell size={13} className="animate-bounce" />
@@ -108,7 +116,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
             </span>
             <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
               <MapPin size={13} />
-              <span>القاهرة</span>
+              <span>{cityLabel}</span>
             </span>
           </div>
 
@@ -119,10 +127,10 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-quran text-3xl font-bold text-white drop-shadow-md">
-                  صلاة المغرب
+                  صلاة {nextPrayerName}
                 </h3>
                 <span className="font-num text-xs text-[#E2CEAD]">
-                  الأذان: ٠٥:٥٩ م • متبقي ٠١:٢٤:١٠
+                  الأذان: {nextPrayerTime} • متبقي {remainingText}
                 </span>
               </div>
 
@@ -194,7 +202,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
             label: 'السنن',
             icon: <BookMarked size={20} />,
             color: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
-            action: () => onNavigate('settings'),
+            action: () => onNavigate('prayers'),
           },
         ].map((item) => (
           <button

@@ -11,5 +11,6 @@ License: Waqf General Public License 2.0
 (https://github.com/tarekeldeeb/quran-madina-html#license)
 
 The bundled file public/data/mushaf-lines.json contains layout
-positions only; it does not contain Quran text. Quran text is
-served separately by the application's existing Quran source.
+positions only; it does not contain Quran text. The page text is
+bundled separately in public/data/quran-pages.json; its Tanzil
+attribution is documented in QURAN-TEXT-SOURCE.txt.
