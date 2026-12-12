@@ -139,7 +139,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-slide pb-24 max-w-xl mx-auto">
+    <div className="mr1-settings-screen flex flex-col space-y-6 animate-fade-slide pb-24 max-w-xl mx-auto">
       {/* Top Header Card with MR1 Brand Logo */}
       <div className="p-5 rounded-3xl bg-[#1A1B22] border border-white/10 flex items-center justify-between shadow-xl">
         <div className="flex items-center gap-3">
@@ -173,7 +173,7 @@ export const SettingsScreen = React.memo(function SettingsScreen() {
       </div>
 
       {/* Group 1: Prayer & Location Settings */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-4 shadow-md">
+      <div className="mr1-settings-group p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-4 shadow-md">
         <div className="flex items-center gap-2 pb-2 border-b border-white/10">
           <MapPin size={16} className="text-[#7E78D2]" />
           <h3 className="font-bold text-sm sm:text-base text-[#F7F5F0]">
