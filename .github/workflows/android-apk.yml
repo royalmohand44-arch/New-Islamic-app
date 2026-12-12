@@ -81,6 +81,20 @@ jobs:
           path: android-build.log
           if-no-files-found: warn
 
+      - name: Report build failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const log = fs.readFileSync('android-build.log', 'utf8');
+            await github.rest.issues.createComment({
+              owner: 'royalmohand44-arch',
+              repo: 'New-Islamic-app',
+              issue_number: 8,
+              body: `Android build failed:\n\n\`\`\`\n${log}\n\`\`\``
+            });
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
