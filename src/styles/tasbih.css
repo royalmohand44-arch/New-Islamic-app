@@ -114,3 +114,23 @@
     animation: none;
   }
 }
+
+
+/* Numeral clarity across the tasbih counter and its supporting totals. */
+.tasbih-counter__value,
+.tasbih-counter__meta {
+  font-family: 'SF Arabic Heavy', 'Cairo', 'Noto Sans Arabic', sans-serif;
+  font-weight: 900;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  letter-spacing: 0;
+  direction: rtl;
+}
+.tasbih-counter__value {
+  font-size: clamp(2.45rem, 10vw, 2.8rem);
+  line-height: 1.08;
+}
+.tasbih-counter__meta {
+  white-space: nowrap;
+  text-align: center;
+}
