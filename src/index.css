@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+/* Self-hosted faces. KFGQPC HafsEx1 is the typeface the printed Madinah
+ * Mushaf is set in, so it is reserved for Quranic text; Amiri Quran carries
+ * the rest of the interface. Both live in public/fonts and are served from
+ * /fonts/... in every build (web and Capacitor). */
+@font-face {
+  font-family: "KFGQPC HafsEx1";
+  src: url("/fonts/KFGQPC-HafsEx1-Uthmanic.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Amiri Quran";
+  src: url("/fonts/AmiriQuran.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
 @layer base {
   :root {
     --sand-bg: #E2CEAD;
@@ -13,7 +33,9 @@
   }
 
   body {
-    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    /* Amiri Quran carries the interface; KFGQPC HafsEx1 stays in the chain so
+       Arabic-Indic digits (which Amiri lacks) resolve to a Quranic face. */
+    font-family: 'Amiri Quran', 'KFGQPC HafsEx1', 'IBM Plex Sans Arabic', sans-serif;
     background-color: #1C1C1C;
     color: #F7F5F0;
     direction: rtl;
@@ -21,7 +43,7 @@
 }
 
 .font-quran {
-  font-family: 'Amiri Quran', 'Amiri', serif;
+  font-family: 'KFGQPC HafsEx1', 'Amiri Quran', serif;
 }
 
 .font-amiri {
@@ -192,4 +214,15 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #7E78D2;
+}
+
+/* Accessibility: when the user turns motion off, animations collapse to a
+   single frame instead of disappearing entirely. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
