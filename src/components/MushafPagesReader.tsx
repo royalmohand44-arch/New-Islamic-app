@@ -23,7 +23,7 @@ import {
   QURAN_RECITERS,
 } from '../data/islamicData';
 import { toArabicDigits } from './NeoDesignPrimitives';
-import { CHAPTERS } from '../data/chapters';
+import { CHAPTER_INDEXES, CHAPTERS } from '../data/chapters';
 import './mushafReader.css';
 
 interface MushafAyah {
@@ -493,12 +493,31 @@ export const MushafPagesReader: React.FC = () => {
     return true;
   }, [preparedLayoutRows, ayahMap]);
 
+  // The paragraph renderer is the deliberate fallback; surface it while
+  // developing so a mismatched layout file is never mistaken for a regression.
+  useEffect(() => {
+    if (import.meta.env.DEV && preparedLayoutRows && !layoutMatchesPage) {
+      console.warn(
+        `[Mushaf] exact line layout unavailable for page ${currentPage}; using the paragraph renderer.`
+      );
+    }
+  }, [preparedLayoutRows, layoutMatchesPage, currentPage]);
+
   const filteredSurahs = SURAHS_META.filter((s) =>
     s.name.includes(drawerSearch.trim())
   );
 
   const chapterTransliterations = useMemo(
     () => new Map(CHAPTERS.map((chapter) => [chapter.id, chapter.transliteration])),
+    []
+  );
+
+  // Positions where the traditional prayer of prostration is recommended.
+  const sajdaAyahs = useMemo(
+    () =>
+      new Set(
+        CHAPTER_INDEXES.sajdas.map((sajda) => `${sajda.sura}-${sajda.aya}`)
+      ),
     []
   );
 
@@ -528,6 +547,8 @@ export const MushafPagesReader: React.FC = () => {
 
     const isSelected = activeAyah?.number === ayah.number;
     const isCurrentlyPlaying = playingAyahGlobal === ayah.number;
+    const isSajda =
+      hasMarker && sajdaAyahs.has(`${surahNumber}-${ayahNumber}`);
 
     return (
       <span
@@ -535,11 +556,15 @@ export const MushafPagesReader: React.FC = () => {
         className={`mushaf-layout__segment mushaf-ayah ${
           isCurrentlyPlaying ? 'is-playing' : ''
         } ${isSelected ? 'is-selected' : ''}`}
+        title={isSajda ? 'موضع سجدة تلبية' : undefined}
         onClick={() => setActiveAyah(ayah)}
       >
         <span className="mushaf-layout__text">{slice}</span>
         {hasMarker && (
-          <span className="mushaf-ayah__marker" aria-hidden="true">
+          <span
+            className={`mushaf-ayah__marker${isSajda ? ' is-sajda' : ''}`}
+            aria-hidden="true"
+          >
             {toArabicDigits(ayah.numberInSurah)}
           </span>
         )}
@@ -780,10 +805,21 @@ export const MushafPagesReader: React.FC = () => {
                           className={`mushaf-ayah ${
                             isCurrentlyPlaying ? 'is-playing' : ''
                           } ${isSelected ? 'is-selected' : ''}`}
+                          title={
+                            sajdaAyahs.has(`${block.surah.number}-${ayah.numberInSurah}`)
+                              ? 'موضع سجدة تلبية'
+                              : undefined
+                          }
                         >
                           <span>{cleanText}</span>
                           <span
-                            className="mushaf-ayah__marker"
+                            className={`mushaf-ayah__marker${
+                              sajdaAyahs.has(
+                                `${block.surah.number}-${ayah.numberInSurah}`
+                              )
+                                ? ' is-sajda'
+                                : ''
+                            }`}
                             aria-hidden="true"
                           >
                             {toArabicDigits(ayah.numberInSurah)}
@@ -990,7 +1026,7 @@ export const MushafPagesReader: React.FC = () => {
                   )}
                   <p className="text-xs sm:text-sm leading-relaxed text-[#EDE8DF]">
                     {tafsirMap[activeAyah.numberInSurah] ||
-                      'جاري تجهيز التفسير الميسر للآية الكريمة...'}
+                      'لا يوجد تفسير ميسر مسجل لهذه الآية في هذا المحل.'}
                   </p>
                 </>
               )}

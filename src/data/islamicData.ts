@@ -356,6 +356,10 @@ export interface HadithItem {
   topic: string;
   narrator: string;
   grade: string;
+  /** Optional benefit note carried by the source collection. */
+  benefit?: string;
+  /** Optional chapter heading inside the source collection. */
+  chapter?: string;
 }
 
 export const CURATED_ABU_DAWUD_HADITHS: HadithItem[] = [

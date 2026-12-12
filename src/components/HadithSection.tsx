@@ -47,6 +47,10 @@ export const HadithSection: React.FC = () => {
             topic: item.title || '',
             narrator: item.narrator || '',
             grade: item.source || '',
+            benefit:
+              typeof item.benefit === 'string' ? item.benefit : undefined,
+            chapter:
+              typeof item.chapter === 'string' ? item.chapter : undefined,
           });
         });
 
@@ -60,6 +64,10 @@ export const HadithSection: React.FC = () => {
             topic: item.title || '',
             narrator: item.narrator || '',
             grade: item.source || '',
+            benefit:
+              typeof item.benefit === 'string' ? item.benefit : undefined,
+            chapter:
+              typeof item.chapter === 'string' ? item.chapter : undefined,
           });
         });
 
@@ -182,9 +190,11 @@ export const HadithSection: React.FC = () => {
 
               <button
                 onClick={() => {
-                  navigator.clipboard.writeText(
-                    `${h.arab}\n[حديث رقم ${h.number}]`
-                  );
+                  const lines = [`${h.arab}`, `[حديث رقم ${h.number}]`];
+                  if (h.topic) lines.push(`الموضوع: ${h.topic}`);
+                  if (h.grade) lines.push(`المصدر: ${h.grade}`);
+                  if (h.benefit) lines.push(`الفائدة: ${h.benefit}`);
+                  navigator.clipboard.writeText(lines.join('\n'));
                   setCopiedId(h.number);
                   setTimeout(() => setCopiedId(null), 1800);
                 }}

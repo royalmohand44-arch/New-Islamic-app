@@ -39,7 +39,15 @@ export const AzkarAndTasbihSection: React.FC = () => {
     ASMA_UL_HUSNA[Math.floor(Math.random() * ASMA_UL_HUSNA.length)]
   );
 
-  const [countsDone, setCountsDone] = useState<Record<string, number>>({});
+  const [countsDone, setCountsDone] = useState<Record<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem('mr1_azkar_counts');
+      const parsed = saved ? JSON.parse(saved) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  });
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const [tasbihCount, setTasbihCount] = useState<number>(() => {
@@ -58,6 +66,15 @@ export const AzkarAndTasbihSection: React.FC = () => {
     'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
     'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ',
   ];
+
+  // Keep the daily counters across reloads so a user's progress is not lost.
+  useEffect(() => {
+    try {
+      localStorage.setItem('mr1_azkar_counts', JSON.stringify(countsDone));
+    } catch {
+      // Storage can be unavailable in private contexts.
+    }
+  }, [countsDone]);
 
   useEffect(() => {
     let isMounted = true;
