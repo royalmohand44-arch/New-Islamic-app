@@ -1,0 +1,32 @@
+KFGQPC Uthmanic Hafs typeface (self-hosted)
+================================================
+
+File shipped with this app:
+  public/fonts/KFGQPC-HafsEx1-Uthmanic.otf
+
+Family name (from the font's name table):
+  KFGQPC HafsEx1 Uthmanic Script
+  (also registered as "KFGQPC HafsEx1 Uthmanic Script Regular")
+
+Origin
+------
+The file is the "UthmanicHafs1 Ex1 Ver12.otf" typeface distributed inside
+"UthmanicHafs1-Ex1-Ver12-browser.zip" in the public repository
+https://github.com/ibelarouci/coran (folder original_doc/). That repository
+states its texts and fonts are taken from the digital typesetting files of
+the King Fahd Complex for Printing the Holy Quran (Madinah), which is the
+foundry behind the printed Madinah Mushaf.
+
+Purpose
+-------
+Used only by the Mushaf reader (src/components/MushafPagesReader.tsx and
+src/components/mushafReader.css) so that the Quran page is set in the same
+letterforms, proportional widths and mark placement as the printed Mushaf.
+The repository that distributes the file does not include a separate licence
+file; the font is kept here unmodified (no subsetting, hinting or glyph edits)
+for that fidelity.
+
+Attribution
+-----------
+King Fahd Complex for Printing the Holy Quran, Madinah — via
+github.com/ibelarouci/coran.
