@@ -1042,3 +1042,133 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Ta'ah — immersive, touch-first Mushaf reading surface */
+.mushaf-reader--immersive {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 120 !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: var(--mushaf-bg, #f5ecd8) !important;
+  overscroll-behavior: none;
+}
+
+.mushaf-reader--immersive .mushaf-toolbar,
+.mushaf-reader--immersive .mushaf-navigation-panel,
+.mushaf-reader--immersive .mushaf-offline-note,
+.mushaf-reader--immersive .mushaf-playing-bar,
+.mushaf-reader--immersive > .quran-radio-section {
+  display: none !important;
+}
+
+.mushaf-reader--immersive .mushaf-page {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  touch-action: pan-y !important;
+  user-select: none;
+  -webkit-user-select: none;
+  background-image:
+    radial-gradient(110% 70% at 50% 0%, var(--mushaf-glow) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(255,255,255,.025), transparent 22%) !important;
+}
+
+.mushaf-reader--immersive .mushaf-page::before {
+  inset: 7px !important;
+  border-color: color-mix(in srgb, var(--mushaf-frame) 72%, transparent) !important;
+}
+
+.mushaf-reader--immersive .mushaf-page::after {
+  display: none !important;
+}
+
+.mushaf-reader--immersive .mushaf-header {
+  flex: 0 0 auto;
+  padding: clamp(12px, 2.2vh, 22px) clamp(18px, 4vw, 30px) 9px !important;
+}
+
+.mushaf-reader--immersive .mushaf-layout,
+.mushaf-reader--immersive .mushaf-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  justify-content: space-evenly !important;
+  overflow: hidden !important;
+  padding: clamp(10px, 1.7vh, 18px) clamp(18px, 4.2vw, 34px) 4px !important;
+}
+
+.mushaf-reader--immersive .mushaf-layout__line {
+  min-height: 0 !important;
+  line-height: 1.72 !important;
+  font-size: clamp(13px, min(3.55vw, 2.15vh), 19px) !important;
+  white-space: nowrap;
+}
+
+.mushaf-reader--immersive .mushaf-layout__blank {
+  min-height: 0 !important;
+  flex: 1 1 0;
+}
+
+.mushaf-reader--immersive .mushaf-header__surah {
+  font-size: clamp(1rem, 4vw, 1.35rem) !important;
+}
+
+.mushaf-reader--immersive .mushaf-footer {
+  flex: 0 0 auto;
+  padding: 5px 0 max(7px, env(safe-area-inset-bottom)) !important;
+}
+
+.mushaf-reader--immersive .mushaf-page-number {
+  font-size: 13px !important;
+}
+
+.mushaf-reader--immersive .mushaf-loading,
+.mushaf-reader--immersive .mushaf-error {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+body:has(.mushaf-reader--immersive),
+#root:has(.mushaf-reader--immersive) {
+  overflow: hidden !important;
+}
+
+body:has(.mushaf-reader--immersive) .mr1-bottom-shell,
+body:has(.mushaf-reader--immersive) .mr1-topbar {
+  display: none !important;
+}
+
+@media (max-height: 700px) {
+  .mushaf-reader--immersive .mushaf-layout {
+    padding-top: 5px !important;
+    padding-bottom: 0 !important;
+  }
+  .mushaf-reader--immersive .mushaf-layout__line {
+    line-height: 1.52 !important;
+    font-size: clamp(12px, min(3.3vw, 1.95vh), 17px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mushaf-reader--immersive .mushaf-page {
+    transition: background-color 180ms ease;
+  }
+}
