@@ -108,7 +108,7 @@ export const HadithSection: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 animate-fade-slide">
+    <div className="mr1-hadith-screen flex flex-col space-y-5 animate-fade-slide">
       <NeoWindowCard
         title="حديث اليوم"
         subtitle={`حديث #${toArabicDigits(featuredHadith.number)}`}
@@ -143,7 +143,7 @@ export const HadithSection: React.FC = () => {
         </div>
       </NeoWindowCard>
 
-      <div className="neo-dark-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mr1-hadith-search neo-dark-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <SparkleStar size={15} />
           <h3 className="text-sm sm:text-base font-bold text-[#E2CEAD]">
