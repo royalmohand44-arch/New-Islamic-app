@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Settings as SettingsIcon, Wifi, WifiOff } from 'lucide-react';
-import { MR1BrandLogo } from './components/MR1BrandLogo';
 import { InstagramIcon } from './components/NeoDesignPrimitives';
 import { MushafPagesReader } from './components/MushafPagesReader';
 import { PrayerTimesSection } from './components/PrayerTimesSection';
@@ -77,10 +76,11 @@ export function App() {
         <div className="max-w-2xl mx-auto px-4 h-[68px] flex items-center justify-between relative">
           <button
             onClick={() => setCurrentTab('home')}
-            className="mr1-brand-button"
-            aria-label="العودة إلى الرئيسية"
+            className="mr1-brand-wordmark"
+            aria-label="طاعة - العودة إلى الرئيسية"
           >
-            <MR1BrandLogo className="w-7 h-7 text-[#E3C574]" />
+            <span>طاعة</span>
+            <small>قُرآن وأذكار</small>
           </button>
 
           <h1 className="mr1-page-title absolute left-1/2 -translate-x-1/2 text-2xl font-bold text-[#F3F0E8]">
