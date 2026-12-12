@@ -1,0 +1,443 @@
+import React, { useState, useEffect } from 'react';
+import {
+  RotateCcw,
+  CheckCircle2,
+  Sparkles,
+  Copy,
+  Check,
+  Search,
+  Volume2,
+} from 'lucide-react';
+import { AzkarItem, FALLBACK_AZKAR } from '../data/islamicData';
+import {
+  NeoWindowCard,
+  SegmentedProgressBar,
+  SparkleStar,
+  VectorSelectionBox,
+  toArabicDigits,
+} from './NeoDesignPrimitives';
+
+export const AzkarAndTasbihSection: React.FC = () => {
+  const [azkarData, setAzkarData] =
+    useState<Record<string, AzkarItem[]>>(FALLBACK_AZKAR);
+  const [categories, setCategories] = useState<string[]>(
+    Object.keys(FALLBACK_AZKAR)
+  );
+  const [activeCategory, setActiveCategory] = useState<string>('أذكار الصباح');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [loadingApi, setLoadingApi] = useState<boolean>(false);
+
+  const [countsDone, setCountsDone] = useState<Record<string, number>>({});
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const [tasbihCount, setTasbihCount] = useState<number>(() => {
+    const saved = localStorage.getItem('mr1_tasbih_total');
+    return saved ? parseInt(saved, 10) || 0 : 0;
+  });
+  const [tasbihTarget, setTasbihTarget] = useState<number>(33);
+  const [selectedTasbihPhrase, setSelectedTasbihPhrase] = useState<string>(
+    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ'
+  );
+
+  const TASBIH_PHRASES = [
+    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+    'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ',
+    'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
+    'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
+    'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ',
+  ];
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchAllAzkar = async () => {
+      setLoadingApi(true);
+      try {
+        const res = await fetch(
+          'https://raw.githubusercontent.com/nawafalqari/azkar-api/56df51279ab6eb86dc2f6202c7de26c8948331c1/azkar.json'
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const cleaned: Record<string, AzkarItem[]> = { ...FALLBACK_AZKAR };
+
+          Object.keys(json).forEach((catKey) => {
+            const rawArr = json[catKey];
+            if (Array.isArray(rawArr)) {
+              const flatItems: AzkarItem[] = rawArr
+                .flat()
+                .filter(
+                  (item: any) =>
+                    item &&
+                    typeof item.content === 'string' &&
+                    item.content.trim() !== '' &&
+                    item.category !== 'stop'
+                )
+                .map((item: any) => ({
+                  category: item.category || catKey,
+                  count: String(item.count || '1').replace(/[^0-9]/g, '') || '1',
+                  description: item.description || '',
+                  reference: item.reference || '',
+                  content: item.content
+                    .replace(/\\n/g, ' ')
+                    .replace(/'/g, '')
+                    .trim(),
+                }));
+
+              if (flatItems.length > 0) {
+                cleaned[catKey] = flatItems;
+              }
+            }
+          });
+
+          try {
+            const hisnRes = await fetch('https://www.hisnmuslim.com/api/ar/27.json');
+            if (hisnRes.ok) {
+              const hisnJson = await hisnRes.json();
+              const hisnTitle = Object.keys(hisnJson)[0];
+              const hisnItems = hisnJson[hisnTitle];
+              if (Array.isArray(hisnItems) && hisnItems.length > 0) {
+                cleaned['حصن المسلم'] = hisnItems.map((h: any) => ({
+                  category: 'حصن المسلم',
+                  count: String(h.REPEAT || 1),
+                  description: 'من حصن المسلم من أذكار الكتاب والسنة',
+                  reference: `حصن المسلم`,
+                  content: h.ARABIC_TEXT || '',
+                  audioUrl: h.AUDIO_URL ? h.AUDIO_URL.replace('http://', 'https://') : undefined,
+                }));
+              }
+            }
+          } catch {
+            // Optional
+          }
+
+          if (isMounted) {
+            setAzkarData(cleaned);
+            setCategories(Object.keys(cleaned));
+          }
+        }
+      } catch {
+        // Fallback
+      } finally {
+        if (isMounted) setLoadingApi(false);
+      }
+    };
+
+    fetchAllAzkar();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('mr1_tasbih_total', String(tasbihCount));
+  }, [tasbihCount]);
+
+  const currentItems = (azkarData[activeCategory] || []).filter(
+    (item) =>
+      !searchQuery.trim() ||
+      item.content.includes(searchQuery.trim()) ||
+      item.description.includes(searchQuery.trim())
+  );
+
+  const handleTapDhikr = (key: string, targetCount: number) => {
+    setCountsDone((prev) => {
+      const current = prev[key] || 0;
+      if (current >= targetCount) return prev;
+      return { ...prev, [key]: current + 1 };
+    });
+  };
+
+  const handleResetCategory = () => {
+    setCountsDone((prev) => {
+      const next = { ...prev };
+      currentItems.forEach((_, idx) => {
+        delete next[`${activeCategory}-${idx}`];
+      });
+      return next;
+    });
+  };
+
+  const completedInCategory = currentItems.filter((item, idx) => {
+    const target = Math.max(1, parseInt(item.count, 10) || 1);
+    const done = countsDone[`${activeCategory}-${idx}`] || 0;
+    return done >= target;
+  }).length;
+
+  const categoryCompletionPct =
+    currentItems.length > 0
+      ? Math.round((completedInCategory / currentItems.length) * 100)
+      : 0;
+
+  return (
+    <div className="space-y-5 animate-fade-slide">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 neo-dark-card p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <SparkleStar size={16} />
+              <h2 className="text-base sm:text-lg font-bold text-[#E2CEAD]">
+                الأذكار اليومية
+              </h2>
+            </div>
+
+            <button
+              onClick={handleResetCategory}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1C1C1C] border border-[#C5B091]/30 text-xs font-bold text-[#E2CEAD] hover:border-[#7E78D2] cursor-pointer"
+            >
+              <RotateCcw size={12} />
+              <span>إعادة العداد</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    isActive
+                      ? 'bg-[#E2CEAD] text-[#1C1C1C] shadow-sm'
+                      : 'bg-[#1C1C1C] text-[#E7E2D8] border border-[#C5B091]/25 hover:border-[#7E78D2]'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isActive ? 'bg-[#7E78D2]' : 'bg-[#C5B091]'
+                    }`}
+                  />
+                  <span>{cat}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-1 space-y-2.5">
+            <div className="relative">
+              <Search
+                size={14}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A9A297]"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="بحث في الأذكار..."
+                className="w-full bg-[#1C1C1C] text-[#F7F5F0] text-xs rounded-xl pr-9 pl-3 py-2 border border-[#C5B091]/30 focus:border-[#7E78D2] outline-none"
+              />
+            </div>
+
+            <SegmentedProgressBar
+              badgeText="إنجاز"
+              label={`إتمام ${activeCategory} (${toArabicDigits(
+                completedInCategory
+              )} من ${toArabicDigits(currentItems.length)})`}
+              percentage={categoryCompletionPct}
+            />
+          </div>
+        </div>
+
+        <div className="lg:col-span-5">
+          <NeoWindowCard
+            title="السبحة الإلكترونية"
+            subtitle="MR1"
+            variant="cream"
+            className="h-full"
+            headerAction={
+              <button
+                onClick={() => setTasbihCount(0)}
+                title="تصفير"
+                className="text-xs px-2 py-0.5 rounded bg-[#E2CEAD] text-[#1C1C1C] font-bold hover:bg-[#7E78D2] hover:text-white transition-colors cursor-pointer"
+              >
+                تصفير
+              </button>
+            }
+          >
+            <div className="flex flex-col justify-between h-full space-y-3">
+              <select
+                value={selectedTasbihPhrase}
+                onChange={(e) => setSelectedTasbihPhrase(e.target.value)}
+                className="w-full bg-[#F2EBDD] text-[#1C1C1C] font-quran text-sm font-bold rounded-xl px-2.5 py-1.5 border border-[#C5B091] outline-none cursor-pointer"
+              >
+                {TASBIH_PHRASES.map((phrase, idx) => (
+                  <option key={idx} value={phrase}>
+                    {phrase}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex flex-col items-center justify-center py-1">
+                <button
+                  onClick={() => setTasbihCount((c) => c + 1)}
+                  className="group focus:outline-none cursor-pointer active:scale-95 transition-transform"
+                >
+                  <VectorSelectionBox
+                    showCursor={true}
+                    boxClassName="bg-[#1C1C1C] text-[#F7F5F0] px-8 py-3 rounded-xl shadow-md group-hover:bg-[#272535] transition-colors"
+                  >
+                    <div className="text-center">
+                      <span className="block text-[10px] text-[#E2CEAD] mb-0.5 font-bold">
+                        اضغط للتسبيح
+                      </span>
+                      <span className="font-num text-3xl font-bold text-white tracking-wider">
+                        {toArabicDigits(tasbihCount)}
+                      </span>
+                    </div>
+                  </VectorSelectionBox>
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-[#D5C3A6] text-xs">
+                <span className="font-bold text-[#4A3F31]">
+                  الدورة: {toArabicDigits(tasbihCount % tasbihTarget)} /{' '}
+                  {toArabicDigits(tasbihTarget)}
+                </span>
+                <div className="flex items-center gap-1">
+                  {[33, 100, 1000].map((t) => (
+                    <button
+                      key={t}
+                      onClick={() => setTasbihTarget(t)}
+                      className={`px-2 py-0.5 rounded-md font-num text-xs font-bold cursor-pointer ${
+                        tasbihTarget === t
+                          ? 'bg-[#7E78D2] text-white'
+                          : 'bg-[#E2CEAD]/60 text-[#1C1C1C]'
+                      }`}
+                    >
+                      {toArabicDigits(t)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </NeoWindowCard>
+        </div>
+      </div>
+
+      {loadingApi && currentItems.length === 0 ? (
+        <div className="neo-dark-card p-8 text-center">
+          <p className="text-[#E2CEAD] text-sm font-bold animate-pulse">
+            جاري فتح الأذكار...
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {currentItems.map((item, idx) => {
+            const itemKey = `${activeCategory}-${idx}`;
+            const targetCount = Math.max(1, parseInt(item.count, 10) || 1);
+            const currentCount = countsDone[itemKey] || 0;
+            const isDone = currentCount >= targetCount;
+            const pct = Math.min(100, Math.round((currentCount / targetCount) * 100));
+
+            return (
+              <div
+                key={itemKey}
+                onClick={() => handleTapDhikr(itemKey, targetCount)}
+                className={`group relative rounded-2xl p-4 border-2 transition-all cursor-pointer select-none flex flex-col justify-between gap-3 ${
+                  isDone
+                    ? 'bg-[#212622] border-[#68B684]/60'
+                    : idx % 3 === 0
+                    ? 'bg-[#F9F6F0] text-[#1C1C1C] border-[#C5B091] hover:border-[#7E78D2]'
+                    : 'bg-[#242424] text-[#F7F5F0] border-[#C5B091]/30 hover:border-[#7E78D2]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-current/10">
+                  <div className="flex items-center gap-1.5">
+                    <SparkleStar size={13} />
+                    <span className="text-xs font-bold opacity-80">
+                      {item.reference || item.category}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {item.audioUrl && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const audio = new Audio(item.audioUrl);
+                          audio.play().catch(() => {});
+                        }}
+                        title="استماع"
+                        className="p-1.5 rounded-lg bg-[#7E78D2]/15 text-[#7E78D2] hover:bg-[#7E78D2] hover:text-white transition-colors"
+                      >
+                        <Volume2 size={13} />
+                      </button>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigator.clipboard.writeText(item.content);
+                        setCopiedKey(itemKey);
+                        setTimeout(() => setCopiedKey(null), 1800);
+                      }}
+                      title="نسخ"
+                      className="p-1.5 rounded-lg bg-current/10 hover:bg-[#7E78D2] hover:text-white transition-colors"
+                    >
+                      {copiedKey === itemKey ? (
+                        <Check size={12} />
+                      ) : (
+                        <Copy size={12} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <p className="font-quran text-lg sm:text-xl leading-[2] text-right">
+                  {item.content}
+                </p>
+
+                {item.description && (
+                  <div className="text-xs leading-relaxed opacity-90">
+                    <span
+                      className={
+                        idx % 3 === 0 && !isDone
+                          ? 'marker-highlight'
+                          : 'marker-highlight-dark'
+                      }
+                    >
+                      الفضل:
+                    </span>{' '}
+                    <span>{item.description}</span>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-current/10 flex items-center justify-between gap-3">
+                  <div className="flex-1 h-2 bg-black/20 rounded-full overflow-hidden p-0.5">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        isDone ? 'bg-[#68B684]' : 'bg-[#7E78D2]'
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+
+                  <div
+                    className={`px-3 py-1 rounded-xl font-num font-bold text-xs flex items-center gap-1 shrink-0 ${
+                      isDone
+                        ? 'bg-[#68B684] text-[#1C1C1C]'
+                        : 'bg-[#7E78D2] text-white'
+                    }`}
+                  >
+                    {isDone ? (
+                      <>
+                        <CheckCircle2 size={13} />
+                        <span>اكتمل ({toArabicDigits(targetCount)})</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={12} />
+                        <span>
+                          {toArabicDigits(currentCount)} /{' '}
+                          {toArabicDigits(targetCount)}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
