@@ -13,8 +13,28 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { toArabicDigits } from './NeoDesignPrimitives';
+import { getAppSetting } from '../data/settings';
 import { SURAHS_META } from '../data/islamicData';
 
+const getLocalDateKey = (date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const readTodayTasbihCount = (): number => {
+  try {
+    const raw = localStorage.getItem('mr1_tasbih_today');
+    if (!raw) return 0;
+    const saved = JSON.parse(raw) as { date?: string; count?: number };
+    return saved.date === getLocalDateKey() && Number.isFinite(saved.count)
+      ? Math.max(0, Math.floor(saved.count || 0))
+      : 0;
+  } catch {
+    return 0;
+  }
+};
 interface HomeMobileScreenProps {
   onNavigate: (tab: 'home' | 'mushaf' | 'prayers' | 'azkar' | 'settings') => void;
   onOpenAdhan: (prayerName: string, prayerTime: string) => void;
@@ -45,7 +65,8 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
   }).format(new Date());
 
   const [bookmarkedPage, setBookmarkedPage] = useState<number>(33);
-  const [dailyDhikrCount, setDailyDhikrCount] = useState<number>(0);
+  const [dailyDhikrCount, setDailyDhikrCount] = useState<number>(readTodayTasbihCount);
+  const dailyTasbihGoal = getAppSetting('tasbihDailyGoal');
 
   // Daily verse audio
   const [isPlayingVerse, setIsPlayingVerse] = useState<boolean>(false);
@@ -56,6 +77,26 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
     if (saved) setBookmarkedPage(parseInt(saved, 10) || 33);
   }, []);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('mr1_tasbih_today', JSON.stringify({
+        date: getLocalDateKey(),
+        count: dailyDhikrCount,
+      }));
+    } catch {
+      // Keep the counter usable when storage is unavailable.
+    }
+  }, [dailyDhikrCount]);
+
+  useEffect(() => {
+    const refreshForNewDay = () => setDailyDhikrCount(readTodayTasbihCount());
+    const interval = window.setInterval(refreshForNewDay, 60000);
+    window.addEventListener('focus', refreshForNewDay);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshForNewDay);
+    };
+  }, []);
   const surahAtBookmark =
     SURAHS_META.slice()
       .reverse()
@@ -270,12 +311,20 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
             سُبْحَانَ اللَّهِ وَبِحَمْدِهِ
           </h4>
           <span className="font-num text-xs text-[#E2CEAD] font-bold">
-            العدد: {toArabicDigits(dailyDhikrCount)} تسبيحة
+            العدد: {toArabicDigits(dailyDhikrCount)} / {toArabicDigits(dailyTasbihGoal)} تسبيحة
           </span>
+          <div className="h-2 w-full max-w-[190px] overflow-hidden rounded-full bg-black/25 p-0.5">
+            <div
+              className="h-full rounded-full bg-[#DDBB69] transition-all duration-300"
+              style={{ width: `${Math.min(100, Math.round((dailyDhikrCount / Math.max(1, dailyTasbihGoal)) * 100))}%` }}
+            />
+          </div>
         </div>
 
         <button
           onClick={() => setDailyDhikrCount((c) => c + 1)}
+          aria-label="إضافة تسبيحة إلى عداد اليوم"
+          title="إضافة تسبيحة"
           className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#7E78D2] to-[#9B5DE5] text-white font-num font-bold text-lg flex items-center justify-center shadow-lg active:scale-90 transition-transform cursor-pointer"
         >
           {toArabicDigits(dailyDhikrCount)}
