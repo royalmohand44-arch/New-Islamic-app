@@ -77,7 +77,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
   };
 
   return (
-    <div className="space-y-5 animate-fade-slide pb-24">
+    <div className="mr1-home-screen flex flex-col space-y-5 animate-fade-slide pb-24">
       {/* Welcome and daily date */}
       <div className="flex items-start justify-between gap-3 px-2 py-3">
         <div className="min-w-0 space-y-1">
@@ -154,7 +154,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
       {/* "متابعة الورد القرآني" Card (Instant Resume Reading Bookmark) */}
       <div
         onClick={() => onNavigate('mushaf')}
-        className="group p-4 sm:p-5 rounded-3xl bg-[#1F2026] hover:bg-[#252630] border border-white/10 transition-all cursor-pointer shadow-lg flex items-center justify-between gap-4"
+        className="mr1-resume-card group p-4 sm:p-5 rounded-3xl bg-[#1F2026] hover:bg-[#252630] border border-white/10 transition-all cursor-pointer shadow-lg flex items-center justify-between gap-4"
       >
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-[#7E78D2]/20 border border-[#7E78D2]/40 text-[#7E78D2] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -179,7 +179,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
       </div>
 
       {/* 4 Quick Access Icons Grid */}
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="mr1-home-shortcuts grid grid-cols-4 gap-2.5">
         {[
           {
             id: 'mushaf',
@@ -228,7 +228,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
       </div>
 
       {/* Daily Verse Card with Audio Recitation */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-3 shadow-md">
+      <div className="mr1-daily-ayah p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 space-y-3 shadow-md">
         <div className="flex items-center justify-between pb-2 border-b border-white/10">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#7E78D2]" />
@@ -261,7 +261,7 @@ export const HomeMobileScreen: React.FC<HomeMobileScreenProps> = ({
       </div>
 
       {/* Interactive Quick Tasbih Counter Card */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 flex items-center justify-between gap-4 shadow-md">
+      <div className="mr1-daily-tasbih p-4 sm:p-5 rounded-3xl bg-[#1A1B22] border border-white/10 flex items-center justify-between gap-4 shadow-md">
         <div className="space-y-1">
           <span className="text-[11px] text-[#A9A297] font-bold">
             التسبيح اليومي
