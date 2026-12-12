@@ -323,3 +323,45 @@ select, input, textarea { accent-color:#DDBB69; }
   .mr1-nav-item { min-height:60px; }
   .mr1-bottom-nav { min-height:72px; padding:.35rem; }
 }
+
+
+/* Ta'ah responsive text-box alignment pass */
+.neo-dark-card,
+.neo-window-card,
+.mr1-card,
+.mr1-stat-card,
+.tasbih-counter,
+[class*="settings-card"],
+[class*="prayer-card"],
+[class*="dhikr-card"] {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.neo-dark-card :where(p, span, strong, small, label),
+.neo-window-card :where(p, span, strong, small, label),
+.mr1-card :where(p, span, strong, small, label),
+.mr1-stat-card :where(p, span, strong, small, label) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+button,
+[role="button"] {
+  min-width: 0;
+  line-height: 1.4;
+}
+
+button > span,
+[role="button"] > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+:where(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
