@@ -414,42 +414,20 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-0.5">
-            <span className="text-[10px] font-bold text-[#A9A297]">
-              الفئات
-            </span>
-            <span className="text-[10px] text-[#A9A297]">
-              {toArabicDigits(categories.length)} فئة
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-2 pt-1.5">
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
             {categories.map((cat) => {
               const isActive = activeCategory === cat;
-              const count = azkarData[cat]?.length ?? 0;
               return (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#E2CEAD] text-[#1C1C1C] border-[#E2CEAD] shadow-sm'
+                      ? 'bg-[#E2CEAD] text-[#1C1C1C] border-[#E2CEAD]'
                       : 'bg-[#1C1C1C] text-[#E7E2D8] border-[#C5B091]/30 hover:border-[#7E78D2]'
                   }`}
                 >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isActive ? 'bg-[#7E78D2]' : 'bg-[#C5B091]'
-                    }`}
-                  />
-                  <span>{cat}</span>
-                  <span
-                    className={`text-[10px] font-bold ${
-                      isActive ? 'text-[#1C1C1C]/60' : 'text-[#A9A297]'
-                    }`}
-                  >
-                    {toArabicDigits(count)}
-                  </span>
+                  {cat}
                 </button>
               );
             })}
