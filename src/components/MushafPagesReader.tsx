@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Bookmark,
   Volume2,
@@ -22,6 +22,7 @@ import {
   QURAN_RECITERS,
 } from '../data/islamicData';
 import { toArabicDigits } from './NeoDesignPrimitives';
+import { CHAPTERS } from '../data/chapters';
 import './mushafReader.css';
 
 interface MushafAyah {
@@ -40,15 +41,85 @@ interface MushafAyah {
   };
 }
 
-interface TafsirAyah {
-  id: string;
-  sura: string;
-  aya: string;
-  arabic_text: string;
-  translation: string;
+type MushafSegment = any[];
+type MushafRow = MushafSegment[];
+type MushafPage = MushafRow[];
+
+interface MushafLayout {
+  pages: MushafPage[];
+  widths: number[][];
+  layout: string;
+  textSha256: string;
+  notice: string;
 }
 
 const BISMILLAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+
+const BISMILLAH_ALT = 'بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ';
+
+function bismillahForOffset(offset: number): string {
+  // Surahs 95 and 97 use the short-spaced Bismillah variant in the layout.
+  return offset === 40 ? BISMILLAH_ALT : BISMILLAH;
+}
+
+function bismillahPrefixForOffset(offset: number): string {
+  // The layout places a space after the short-spaced variant of surahs 95
+  // and 97, so their ayah offsets start one character later.
+  return offset === 40 ? `${BISMILLAH_ALT} ` : BISMILLAH;
+}
+
+/**
+ * The layout file sometimes stores an ayah's end marker as an empty segment
+ * (start === end, flag 1) on the following line. Move that marker to the
+ * previous segment so the ayah number stays at the end of the actual text.
+ */
+function prepareMushafRows(rows: MushafRow): MushafRow {
+  const prepared: MushafRow[] = [];
+
+  for (const row of rows) {
+    const nextRow: MushafRow = [];
+
+    for (const segment of row) {
+      const isEmptyVerseEnd =
+        segment[0] === 'v' &&
+        segment[3] === segment[4] &&
+        segment[5] === 1;
+
+      if (isEmptyVerseEnd) {
+        const sameRowPrevious =
+          nextRow.length && nextRow[nextRow.length - 1][0] === 'v'
+            ? nextRow[nextRow.length - 1]
+            : null;
+        const previousRow = prepared[prepared.length - 1];
+        const previousRowPrevious =
+          previousRow &&
+          previousRow.length &&
+          previousRow[previousRow.length - 1][0] === 'v'
+            ? previousRow[previousRow.length - 1]
+            : null;
+
+        const target = sameRowPrevious || previousRowPrevious;
+        if (target) {
+          // Replace the continuation flag with the ayah-end flag; the empty
+          // marker carries no characters of its own.
+          const marked = [...target.slice(0, 5), 1];
+          if (sameRowPrevious) {
+            nextRow[nextRow.length - 1] = marked;
+          } else if (previousRow && previousRow.length) {
+            previousRow[previousRow.length - 1] = marked;
+          }
+        }
+        continue;
+      }
+
+      nextRow.push(segment);
+    }
+
+    prepared.push(nextRow);
+  }
+
+  return prepared;
+}
 
 export const MushafPagesReader: React.FC = () => {
   // Start on page 33 (matching the user's uploaded Mushaf photo!) or last saved page
@@ -70,10 +141,14 @@ export const MushafPagesReader: React.FC = () => {
   const [pageAyahs, setPageAyahs] = useState<MushafAyah[]>([]);
   const [loadingPage, setLoadingPage] = useState<boolean>(false);
   const [pageError, setPageError] = useState<string | null>(null);
+  const [mushafLayout, setMushafLayout] = useState<MushafLayout | null>(null);
 
   // Selected Ayah for Floating Action Bottom Sheet
   const [activeAyah, setActiveAyah] = useState<MushafAyah | null>(null);
   const [tafsirMap, setTafsirMap] = useState<Record<string, string>>({});
+  const [asbabData, setAsbabData] = useState<Record<string, string> | null>(
+    null
+  );
   const [loadingTafsir, setLoadingTafsir] = useState<boolean>(false);
 
   // Recitation
@@ -93,6 +168,9 @@ export const MushafPagesReader: React.FC = () => {
 
   const pageCacheRef = useRef<Record<number, MushafAyah[]>>({});
   const tafsirCacheRef = useRef<Record<number, Record<number, string>>>({});
+  const tafsirLibraryRef = useRef<Record<string, string[]> | null>(null);
+  const asbabLibraryRef = useRef<Record<string, string> | null>(null);
+  const tafsirDataPromiseRef = useRef<Promise<void> | null>(null);
 
   // Save current page
   useEffect(() => {
@@ -102,6 +180,27 @@ export const MushafPagesReader: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('mr1_mushaf_theme', paperTheme);
   }, [paperTheme]);
+
+  // Load the exact Madinah Mushaf line layout once.
+  useEffect(() => {
+    let isMounted = true;
+
+    fetch('/data/mushaf-lines.json')
+      .then((res) => {
+        if (!res.ok) throw new Error('تعذر تحميل تخطيط المصحف');
+        return res.json();
+      })
+      .then((data: MushafLayout) => {
+        if (isMounted) setMushafLayout(data);
+      })
+      .catch(() => {
+        // The paragraph fallback remains available if layout data is missing.
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Fetch Page Data from api.alquran.cloud
   useEffect(() => {
@@ -142,6 +241,37 @@ export const MushafPagesReader: React.FC = () => {
     };
   }, [currentPage]);
 
+  // Load the local Tafsir Al-Muyassar and Asbab an-Nuzul libraries once.
+  const loadTafsirData = (): Promise<void> => {
+    if (tafsirLibraryRef.current && asbabLibraryRef.current) {
+      return Promise.resolve();
+    }
+    if (tafsirDataPromiseRef.current) {
+      return tafsirDataPromiseRef.current;
+    }
+    const request = Promise.all([
+      fetch('/data/tafsir-muyassar.json'),
+      fetch('/data/asbab-nuzul.json'),
+    ])
+      .then(async ([tafsirResponse, asbabResponse]) => {
+        if (!tafsirResponse.ok || !asbabResponse.ok) {
+          throw new Error('تعذر تحميل بيانات التفسير');
+        }
+        const [tafsir, asbab] = await Promise.all([
+          tafsirResponse.json(),
+          asbabResponse.json(),
+        ]);
+        tafsirLibraryRef.current = tafsir;
+        asbabLibraryRef.current = asbab;
+      })
+      .catch((error) => {
+        tafsirDataPromiseRef.current = null;
+        throw error;
+      });
+    tafsirDataPromiseRef.current = request;
+    return request;
+  };
+
   // Fetch Tafsir Al-Muyassar when activeAyah changes
   useEffect(() => {
     if (!activeAyah) return;
@@ -149,6 +279,7 @@ export const MushafPagesReader: React.FC = () => {
 
     if (tafsirCacheRef.current[surahNum]) {
       setTafsirMap(tafsirCacheRef.current[surahNum]);
+      setAsbabData(asbabLibraryRef.current || {});
       return;
     }
 
@@ -156,20 +287,21 @@ export const MushafPagesReader: React.FC = () => {
     const fetchTafsir = async () => {
       setLoadingTafsir(true);
       try {
-        const res = await fetch(
-          `https://quranenc.com/api/v1/translation/sura/arabic_moyassar/${surahNum}`
-        );
-        if (!res.ok) throw new Error('Tafsir fetch error');
-        const json = await res.json();
-        const resultList: TafsirAyah[] = json?.result || [];
+        await loadTafsirData();
+        const library = tafsirLibraryRef.current;
+        if (!library) throw new Error('تعذر تحميل بيانات التفسير');
+        const surahTafsir = library[String(surahNum)] || [];
         const map: Record<number, string> = {};
-        resultList.forEach((item) => {
-          map[parseInt(item.aya, 10)] = item.translation;
+        surahTafsir.forEach((text, index) => {
+          map[index + 1] = text;
         });
         tafsirCacheRef.current[surahNum] = map;
-        if (isMounted) setTafsirMap(map);
+        if (isMounted) {
+          setTafsirMap(map);
+          setAsbabData(asbabLibraryRef.current || {});
+        }
       } catch {
-        // Fallback
+        // Fallback message remains in the sheet.
       } finally {
         if (isMounted) setLoadingTafsir(false);
       }
@@ -249,10 +381,13 @@ export const MushafPagesReader: React.FC = () => {
 
   const stripLeadingBismillah = (text: string, surahNum: number, ayahNumInSurah: number) => {
     if (surahNum !== 1 && surahNum !== 9 && ayahNumInSurah === 1) {
-      return text
-        .replace('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', '')
-        .replace('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', '')
-        .trim();
+      if (text.startsWith(BISMILLAH)) {
+        return text.slice(BISMILLAH.length).replace(/^\s+/, '');
+      }
+      if (text.startsWith(BISMILLAH_ALT)) {
+        return text.slice(BISMILLAH_ALT.length).replace(/^\s+/, '');
+      }
+      return text.trim();
     }
     return text;
   };
@@ -301,9 +436,105 @@ export const MushafPagesReader: React.FC = () => {
   const currentSurah = firstAyah?.surah.name || 'البقرة';
   const isDark = paperTheme === 'dark';
 
+  const ayahMap = useMemo(() => {
+    const map = new Map<string, MushafAyah>();
+    pageAyahs.forEach((ayah) => {
+      // Layout segments address an ayah by surah and its number within the
+      // surah; `ayah.number` is the global Quran index.
+      map.set(`${ayah.surah.number}-${ayah.numberInSurah}`, ayah);
+    });
+    return map;
+  }, [pageAyahs]);
+
+  const preparedLayoutRows = useMemo(() => {
+    if (!mushafLayout) return null;
+    const pageRows = mushafLayout.pages[currentPage - 1];
+    return pageRows ? prepareMushafRows(pageRows) : null;
+  }, [mushafLayout, currentPage]);
+
+  const layoutMatchesPage = useMemo(() => {
+    if (!preparedLayoutRows) return false;
+    for (const row of preparedLayoutRows) {
+      for (const segment of row) {
+        if (segment[0] !== 'v') continue;
+        const surahNumber = Number(segment[1]);
+        const ayahNumber = Number(segment[2]);
+        const ayah = ayahMap.get(`${surahNumber}-${ayahNumber}`);
+        if (!ayah) return false;
+
+        // Reject a layout that addresses a different ayah numbering/text
+        // than the page payload (e.g. a source that starts Fatiha at 1).
+        const start = Number(segment[3]);
+        const end = Number(segment[4]);
+        const text = stripLeadingBismillah(
+          ayah.text,
+          surahNumber,
+          ayah.numberInSurah
+        );
+        const isOpeningAyah =
+          ayah.numberInSurah === 1 && surahNumber !== 1 && surahNumber !== 9;
+        const prefix = isOpeningAyah ? bismillahPrefixForOffset(start) : '';
+        // Surah-opening ayahs carry one trailing space in the layout string.
+        const allowance = isOpeningAyah ? 1 : 0;
+        if (end > prefix.length + text.length + allowance) return false;
+      }
+    }
+    return true;
+  }, [preparedLayoutRows, ayahMap]);
+
   const filteredSurahs = SURAHS_META.filter((s) =>
     s.name.includes(drawerSearch.trim())
   );
+
+  const chapterTransliterations = useMemo(
+    () => new Map(CHAPTERS.map((chapter) => [chapter.id, chapter.transliteration])),
+    []
+  );
+
+  const renderLayoutSegment = (
+    segment: MushafSegment,
+    key: string
+  ) => {
+    const surahNumber = Number(segment[1]);
+    const ayahNumber = Number(segment[2]);
+    const start = Number(segment[3]);
+    const end = Number(segment[4]);
+    const hasMarker = Number(segment[5]) === 1;
+    const ayah = ayahMap.get(`${surahNumber}-${ayahNumber}`);
+    if (!ayah) return null;
+
+    let text = stripLeadingBismillah(
+      ayah.text,
+      surahNumber,
+      ayah.numberInSurah
+    );
+    if (ayah.numberInSurah === 1 && surahNumber !== 1 && surahNumber !== 9) {
+      text = `${bismillahPrefixForOffset(start)}${text}`;
+    }
+
+    const slice = text.slice(start, end);
+    if (!slice && !hasMarker) return null;
+
+    const isSelected = activeAyah?.number === ayah.number;
+    const isCurrentlyPlaying = playingAyahGlobal === ayah.number;
+
+    return (
+      <span
+        key={key}
+        className={`mushaf-layout__segment mushaf-ayah ${
+          isCurrentlyPlaying ? 'is-playing' : ''
+        } ${isSelected ? 'is-selected' : ''}`}
+        onClick={() => setActiveAyah(ayah)}
+      >
+        <span className="mushaf-layout__text">{slice}</span>
+        {hasMarker && (
+          <span className="mushaf-ayah__marker" aria-hidden="true">
+            {toArabicDigits(ayah.numberInSurah)}
+          </span>
+        )}
+      </span>
+    );
+  };
 
   return (
     <div
@@ -404,6 +635,69 @@ export const MushafPagesReader: React.FC = () => {
             >
               إعادة المحاولة
             </button>
+          </div>
+        ) : preparedLayoutRows && layoutMatchesPage ? (
+          <div className="mushaf-layout">
+            {preparedLayoutRows.map((row, rowIndex) => {
+              if (!row.length) {
+                return (
+                  <div
+                    key={`blank-${rowIndex}`}
+                    className="mushaf-layout__blank"
+                    aria-hidden="true"
+                  />
+                );
+              }
+
+              const first = row[0];
+
+              if (first[0] === 'h') {
+                if (rowIndex === 0) return null;
+                const surahNumber = Number(first[1]);
+                const surahName =
+                  SURAHS_META.find((s) => s.number === surahNumber)?.name ||
+                  'القرآن';
+                return (
+                  <div
+                    key={`heading-${rowIndex}`}
+                    className="mushaf-surah-heading"
+                  >
+                    <span className="mushaf-rule" />
+                    <span className="mushaf-diamond" />
+                    <span className="mushaf-surah-heading__text">
+                      سورة {surahName}
+                    </span>
+                    <span className="mushaf-diamond" />
+                    <span className="mushaf-rule" />
+                  </div>
+                );
+              }
+
+              if (first[0] === 'b') {
+                return (
+                  <div
+                    key={`bismillah-${rowIndex}`}
+                    className="mushaf-bismillah"
+                  >
+                    {bismillahForOffset(Number(first[2]))}
+                  </div>
+                );
+              }
+
+              return (
+                <div
+                  key={`line-${rowIndex}`}
+                  className="mushaf-layout__line"
+                >
+                  {row.map((segment, segmentIndex) =>
+                    renderLayoutSegment(
+                      segment,
+                      `line-${rowIndex}-${segmentIndex}`
+                    )
+                  )}
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="mushaf-body">
@@ -653,10 +947,24 @@ export const MushafPagesReader: React.FC = () => {
                   جاري جلب التفسير...
                 </p>
               ) : (
-                <p className="text-xs sm:text-sm leading-relaxed text-[#EDE8DF]">
-                  {tafsirMap[activeAyah.numberInSurah] ||
-                    'جاري تجهيز التفسير الميسر للآية الكريمة...'}
-                </p>
+                <>
+                  {asbabData?.[`${activeAyah.surah.number}:${activeAyah.numberInSurah}`] && (
+                    <div className="pt-2 border-t border-white/10">
+                      <p className="text-[10px] font-bold text-[#A9A297] mb-1">
+                        سبب النزول
+                      </p>
+                      <p className="text-xs leading-relaxed text-[#EDE8DF]">
+                        {asbabData[
+                          `${activeAyah.surah.number}:${activeAyah.numberInSurah}`
+                        ]}
+                      </p>
+                    </div>
+                  )}
+                  <p className="text-xs sm:text-sm leading-relaxed text-[#EDE8DF]">
+                    {tafsirMap[activeAyah.numberInSurah] ||
+                      'جاري تجهيز التفسير الميسر للآية الكريمة...'}
+                  </p>
+                </>
               )}
             </div>
           </div>
@@ -713,7 +1021,14 @@ export const MushafPagesReader: React.FC = () => {
                     <span className="w-7 h-7 rounded-lg bg-black/30 font-num text-xs font-bold flex items-center justify-center">
                       {toArabicDigits(s.number)}
                     </span>
-                    <span className="font-bold text-sm">سورة {s.name}</span>
+                    <div className="flex flex-col">
+                      <span className="font-bold text-sm">سورة {s.name}</span>
+                      {chapterTransliterations.get(s.number) && (
+                        <span className="text-[10px] opacity-70">
+                          {chapterTransliterations.get(s.number)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <span className="font-num text-xs opacity-70">
                     ص {toArabicDigits(s.startPage)}

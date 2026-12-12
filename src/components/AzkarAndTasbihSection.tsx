@@ -9,6 +9,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { AzkarItem, FALLBACK_AZKAR } from '../data/islamicData';
+import { ASMA_UL_HUSNA } from '../data/asma-ul-husna';
 import {
   NeoWindowCard,
   SegmentedProgressBar,
@@ -26,6 +27,9 @@ export const AzkarAndTasbihSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('أذكار الصباح');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [loadingApi, setLoadingApi] = useState<boolean>(false);
+  const [randomAsma, setRandomAsma] = useState(() =>
+    ASMA_UL_HUSNA[Math.floor(Math.random() * ASMA_UL_HUSNA.length)]
+  );
 
   const [countsDone, setCountsDone] = useState<Record<string, number>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -52,70 +56,49 @@ export const AzkarAndTasbihSection: React.FC = () => {
     const fetchAllAzkar = async () => {
       setLoadingApi(true);
       try {
-        const res = await fetch(
-          'https://raw.githubusercontent.com/nawafalqari/azkar-api/56df51279ab6eb86dc2f6202c7de26c8948331c1/azkar.json'
-        );
-        if (res.ok) {
-          const json = await res.json();
-          const cleaned: Record<string, AzkarItem[]> = { ...FALLBACK_AZKAR };
+        const res = await fetch('/data/adhkar.json');
+        if (!res.ok) throw new Error('Azkar fetch error');
+        const json = await res.json();
+        const local: Record<string, AzkarItem[]> = {};
 
-          Object.keys(json).forEach((catKey) => {
-            const rawArr = json[catKey];
-            if (Array.isArray(rawArr)) {
-              const flatItems: AzkarItem[] = rawArr
-                .flat()
-                .filter(
-                  (item: any) =>
-                    item &&
-                    typeof item.content === 'string' &&
-                    item.content.trim() !== '' &&
-                    item.category !== 'stop'
-                )
-                .map((item: any) => ({
-                  category: item.category || catKey,
-                  count: String(item.count || '1').replace(/[^0-9]/g, '') || '1',
-                  description: item.description || '',
-                  reference: item.reference || '',
-                  content: item.content
-                    .replace(/\\n/g, ' ')
-                    .replace(/'/g, '')
-                    .trim(),
-                }));
+        json.forEach((entry: any) => {
+          if (!entry || !Array.isArray(entry.array)) return;
+          const category = entry.category || 'أذكار';
+          const items = entry.array
+            .filter(
+              (item: any) =>
+                item && typeof item.text === 'string' && item.text.trim()
+            )
+            .map((item: any) => ({
+              category,
+              count: String(item.count || 1)
+                .replace(/[^0-9]/g, '')
+                .replace(/^0+$/, '') || '1',
+              description: category,
+              reference: '',
+              content: item.text.replace(/\n/g, ' ').trim(),
+              audioUrl:
+                typeof item.audio === 'string' && item.audio.startsWith('http')
+                  ? item.audio
+                  : undefined,
+            }));
+          if (items.length > 0) local[category] = items;
+        });
 
-              if (flatItems.length > 0) {
-                cleaned[catKey] = flatItems;
-              }
-            }
-          });
+        const cleaned: Record<string, AzkarItem[]> = { ...FALLBACK_AZKAR };
+        Object.keys(local).forEach((category) => {
+          cleaned[category] = local[category];
+        });
 
-          try {
-            const hisnRes = await fetch('https://www.hisnmuslim.com/api/ar/27.json');
-            if (hisnRes.ok) {
-              const hisnJson = await hisnRes.json();
-              const hisnTitle = Object.keys(hisnJson)[0];
-              const hisnItems = hisnJson[hisnTitle];
-              if (Array.isArray(hisnItems) && hisnItems.length > 0) {
-                cleaned['حصن المسلم'] = hisnItems.map((h: any) => ({
-                  category: 'حصن المسلم',
-                  count: String(h.REPEAT || 1),
-                  description: 'من حصن المسلم من أذكار الكتاب والسنة',
-                  reference: `حصن المسلم`,
-                  content: h.ARABIC_TEXT || '',
-                  audioUrl: h.AUDIO_URL ? h.AUDIO_URL.replace('http://', 'https://') : undefined,
-                }));
-              }
-            }
-          } catch {
-            // Optional
-          }
-
-          if (isMounted) {
-            setAzkarData(cleaned);
-            setCategories(Object.keys(cleaned));
-          }
+        if (isMounted) {
+          setAzkarData(cleaned);
+          setCategories(Object.keys(cleaned));
+          setActiveCategory((previous) =>
+            previous in cleaned ? previous : Object.keys(cleaned)[0]
+          );
         }
       } catch {
-        // Fallback
+        // Keep the bundled fallback list.
       } finally {
         if (isMounted) setLoadingApi(false);
       }
@@ -438,6 +421,33 @@ export const AzkarAndTasbihSection: React.FC = () => {
           })}
         </div>
       )}
+
+    <div className="neo-dark-card p-4 sm:p-5 flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <SparkleStar size={16} />
+          <h2 className="text-base sm:text-lg font-bold text-[#E2CEAD]">
+            أسماء الله الحسنى
+          </h2>
+        </div>
+        <button
+          onClick={() =>
+            setRandomAsma(
+              ASMA_UL_HUSNA[Math.floor(Math.random() * ASMA_UL_HUSNA.length)]
+            )
+          }
+          className="px-3 py-1.5 rounded-lg bg-[#1C1C1C] border border-[#C5B091]/30 text-xs font-bold text-[#E2CEAD] hover:border-[#7E78D2] cursor-pointer"
+        >
+          اسم آخر
+        </button>
+      </div>
+      <p className="font-quran text-2xl sm:text-3xl leading-relaxed text-center text-[#E2CEAD]">
+        {randomAsma.name}
+      </p>
+      <p className="text-xs sm:text-sm leading-relaxed text-right text-[#D8D2C8]">
+        {randomAsma.meaning}
+      </p>
     </div>
+  </div>
   );
 };

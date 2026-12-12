@@ -1,0 +1,15 @@
+Mushaf layout source
+====================
+
+Line and word boundaries used by this application are derived from:
+
+  quran-madina-html 2.2.2
+  by Tarek Eldeeb
+  https://github.com/tarekeldeeb/quran-madina-html
+
+License: Waqf General Public License 2.0
+(https://github.com/tarekeldeeb/quran-madina-html#license)
+
+The bundled file public/data/mushaf-lines.json contains layout
+positions only; it does not contain Quran text. Quran text is
+served separately by the application's existing Quran source.

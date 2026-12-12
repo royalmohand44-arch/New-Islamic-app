@@ -11,6 +11,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { MR1BrandLogo } from './MR1BrandLogo';
+import { PropheticDua, PROPHETIC_DUAS } from '../data/duas-ruqyah';
 
 const ADHAN_AUDIO_URL =
   'https://archive.org/download/MakkahAdhanAl-asr7-11-13SheikhSaeedFallatah/MakkahAdhanAl-asr7-11-13SheikhSaeedFallatah.mp3';
@@ -33,6 +34,7 @@ export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [showDuaa, setShowDuaa] = useState<boolean>(false);
+  const [extraDua, setExtraDua] = useState<PropheticDua | null>(null);
   const [bgImageIndex, setBgImageIndex] = useState<number>(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -243,6 +245,34 @@ export const AdhanFullScreenModal: React.FC<AdhanFullScreenModalProps> = ({
             <span className="block text-[11px] text-[#A9A297]">
               رواه البخاري - حلت له شفاعة النبي ﷺ يوم القيامة
             </span>
+
+            {extraDua && (
+              <div className="pt-2 border-t border-[#E2CEAD]/20 space-y-1">
+                <p className="font-quran text-sm sm:text-base leading-relaxed text-[#F7F5F0]">
+                  {extraDua.text}
+                </p>
+                <span className="block text-[11px] text-[#A9A297]">
+                  {extraDua.source}
+                </span>
+              </div>
+            )}
+
+            <button
+              onClick={() => {
+                const currentIndex = extraDua
+                  ? PROPHETIC_DUAS.findIndex((dua) => dua.id === extraDua.id)
+                  : -1;
+                const nextIndex =
+                  (currentIndex +
+                    1 +
+                    Math.floor(Math.random() * (PROPHETIC_DUAS.length - 1))) %
+                  PROPHETIC_DUAS.length;
+                setExtraDua(PROPHETIC_DUAS[nextIndex]);
+              }}
+              className="inline-flex items-center gap-1 text-[11px] text-[#E2CEAD] hover:underline bg-black/40 px-2.5 py-1 rounded-full border border-white/10 cursor-pointer"
+            >
+              دعاء آخر
+            </button>
           </div>
         )}
       </div>

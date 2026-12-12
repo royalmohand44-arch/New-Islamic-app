@@ -30,36 +30,48 @@ export const HadithSection: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
-    const fetchAbuDawud = async () => {
+    const fetchHadithLibrary = async () => {
       try {
-        const res = await fetch(
-          'https://hadis-api-id.vercel.app/hadith/abu-dawud?page=2&limit=300'
-        );
+        const res = await fetch('/data/hadith-library.json');
         if (!res.ok) throw new Error('Hadith fetch error');
         const json = await res.json();
-        const rawItems = json?.items || json?.data || [];
-        if (Array.isArray(rawItems) && rawItems.length > 0 && isMounted) {
-          const mapped: HadithItem[] = rawItems
-            .filter((h: any) => h && typeof h.arab === 'string' && h.arab.length > 10)
-            .map((h: any, idx: number) => ({
-              number: h.number || 301 + idx,
-              arab: h.arab,
-              topic: 'من السنن النبوية المطهرة',
-              narrator: 'رواية سنن أبي داود',
-              grade: 'سنن أبي داود',
-            }));
+        const mapped: HadithItem[] = [];
 
-          if (mapped.length > 0) {
-            const combined = [...CURATED_ABU_DAWUD_HADITHS, ...mapped];
-            setHadiths(combined);
-          }
+        const nawawi = Array.isArray(json?.nawawi) ? json.nawawi : [];
+        nawawi.forEach((item: any, index: number) => {
+          if (!item || typeof item.text !== 'string') return;
+          mapped.push({
+            number: Number(item.number) || index + 1,
+            arab: item.text,
+            id: item.id,
+            topic: item.title || '',
+            narrator: item.narrator || '',
+            grade: item.source || '',
+          });
+        });
+
+        const riyad = Array.isArray(json?.riyad) ? json.riyad : [];
+        riyad.forEach((item: any, index: number) => {
+          if (!item || typeof item.text !== 'string') return;
+          mapped.push({
+            number: 101 + index,
+            arab: item.text,
+            id: item.id,
+            topic: item.title || '',
+            narrator: item.narrator || '',
+            grade: item.source || '',
+          });
+        });
+
+        if (mapped.length > 0 && isMounted) {
+          setHadiths([...CURATED_ABU_DAWUD_HADITHS, ...mapped]);
         }
       } catch {
-        // Fallback
+        // Keep the curated fallback list.
       }
     };
 
-    fetchAbuDawud();
+    fetchHadithLibrary();
     return () => {
       isMounted = false;
     };
