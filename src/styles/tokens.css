@@ -1,18 +1,22 @@
-/* Shared design tokens. One definition point for palette, radii and type. */
-:root {\n  --mr1-night: #091519;\n  --mr1-deep: #10252B;\n  --mr1-card: #122A31;\n  --mr1-gold: #DDBB69;
-  --mr1-accent: #A9823B;
-  --mr1-accent-soft: rgba(126, 120, 210, 0.15);
+/* Shared MR1 design tokens — repaired for the phase-two palette. */
+:root {
+  color-scheme: dark;
+  --mr1-accent: #DDBB69;
+  --mr1-accent-soft: rgba(221, 187, 105, 0.15);
   --mr1-ink: #10252B;
+  --mr1-night: #081419;
+  --mr1-deep: #0D2026;
+  --mr1-card: #112A31;
   --mr1-paper: #F0E9D9;
   --mr1-paper-soft: #F5F1E7;
-  --mr1-text: #F3F0E8;
-  --mr1-text-muted: #9AAEB0;
+  --mr1-text: #F4F0E6;
+  --mr1-text-muted: #9AADB0;
   --mr1-sand: #E3C574;
   --mr1-border: #CFAE61;
   --mr1-success: #68B684;
   --mr1-success-ink: #2F7A55;
-  --mr1-radius-xl: 1.5rem;
-  --mr1-radius-lg: 0.875rem;
+  --mr1-radius-xl: 1.625rem;
+  --mr1-radius-lg: 1rem;
   --mr1-font-quran: "KFGQPC HafsEx1", "Amiri Quran", serif;
   --mr1-font-ui: "Amiri Quran", "KFGQPC HafsEx1", "IBM Plex Sans Arabic", sans-serif;
 }
