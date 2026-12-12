@@ -20,9 +20,9 @@ import {
   NeoWindowCard,
   SegmentedProgressBar,
   SparkleStar,
-  VectorSelectionBox,
   toArabicDigits,
 } from './NeoDesignPrimitives';
+import { TasbihCounter } from './TasbihCounter';
 
 export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection() {
   // The page renders only after the dataset resolves, so the list never swaps
@@ -490,26 +490,14 @@ export const AzkarAndTasbihSection = React.memo(function AzkarAndTasbihSection()
                 ))}
               </select>
 
-              <div className="flex flex-col items-center justify-center py-1">
-                <button
-                  onClick={handleTasbihTap}
-                  className="group focus:outline-none cursor-pointer active:scale-95 transition-transform"
-                >
-                  <VectorSelectionBox
-                    showCursor={true}
-                    boxClassName="bg-[#1C1C1C] text-[#F7F5F0] px-8 py-3 rounded-xl shadow-md group-hover:bg-[#272535] transition-colors"
-                  >
-                    <div className="text-center">
-                      <span className="block text-[10px] text-[#E2CEAD] mb-0.5 font-bold">
-                        اضغط للتسبيح
-                      </span>
-                      <span className="font-num text-3xl font-bold text-white tracking-wider">
-                        {toArabicDigits(tasbihCount)}
-                      </span>
-                    </div>
-                  </VectorSelectionBox>
-                </button>
-              </div>
+              <TasbihCounter
+                count={tasbihCount}
+                targetCount={tasbihTarget}
+                todayCount={todayTasbihCount}
+                dailyGoal={dailyGoal}
+                onTap={handleTasbihTap}
+                reduceMotion={getAppSetting('reduceMotion')}
+              />
 
               <p className="text-center text-[10px] text-[#4A3F31] opacity-80">
                 اليوم: {toArabicDigits(todayTasbihCount)} /{' '}
