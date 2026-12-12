@@ -13,7 +13,6 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { toArabicDigits } from './NeoDesignPrimitives';
-import { MR1BrandLogo } from './MR1BrandLogo';
 import { SURAHS_META } from '../data/islamicData';
 
 interface HomeMobileScreenProps {
