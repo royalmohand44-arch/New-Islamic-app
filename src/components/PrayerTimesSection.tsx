@@ -97,14 +97,14 @@ export const PrayerTimesSection: React.FC<PrayerTimesSectionProps> = ({
   ];
 
   return (
-    <div className="space-y-5 animate-fade-slide">
+    <div className="mr1-prayer-screen flex flex-col space-y-5 animate-fade-slide">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-7">
           <NeoWindowCard
             title="مواقيت الصلاة"
             subtitle={selectedCity.label.split('(')[0].trim()}
             variant="cream"
-            className="h-full"
+            className="h-full mr1-prayer-main-card"
             headerAction={
               <button
                 onClick={() => fetchTimings(selectedCity)}
