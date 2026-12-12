@@ -4,6 +4,8 @@ import { getAppSetting } from '../data/settings';
 interface ReminderNotificationsOptions {
   prayerName: string;
   prayerTime: string;
+  /** Bumped whenever settings change so timers are rebuilt immediately. */
+  revision?: number;
 }
 
 /** The largest delay `setTimeout` accepts before wrapping around. */
@@ -27,6 +29,7 @@ function parseTime(value: string): { hours: number; minutes: number } | null {
 export function useReminderNotifications({
   prayerName,
   prayerTime,
+  revision = 0,
 }: ReminderNotificationsOptions): void {
   useEffect(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) return;
@@ -112,5 +115,5 @@ export function useReminderNotifications({
     return () => {
       for (const timer of timers) window.clearTimeout(timer);
     };
-  }, [prayerName, prayerTime]);
+  }, [prayerName, prayerTime, revision]);
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MR1BrandLogo } from './components/MR1BrandLogo';
 import { InstagramIcon } from './components/NeoDesignPrimitives';
 import { MushafPagesReader } from './components/MushafPagesReader';
@@ -24,11 +24,20 @@ const INSTAGRAM_URL =
 export function App() {
   const [currentTab, setCurrentTab] = useState<MobileTab>('home');
   const [showLesson, setShowLesson] = useState<boolean>(false);
+  const [settingsRevision, setSettingsRevision] = useState<number>(0);
+
+  useEffect(() => {
+    const bump = () => setSettingsRevision((value) => value + 1);
+    window.addEventListener('mr1-app-settings-changed', bump);
+    return () => window.removeEventListener('mr1-app-settings-changed', bump);
+  }, []);
+
   const prayer = usePrayerTimes();
   useAdhanNotifications(prayer.nextPrayer.name, prayer.nextPrayer.time);
   useReminderNotifications({
     prayerName: prayer.nextPrayer.name,
     prayerTime: prayer.nextPrayer.time,
+    revision: settingsRevision,
   });
   const autoPlayAdhan = getAppSetting('autoPlayAdhan');
   const reduceMotion = getAppSetting('reduceMotion');
