@@ -48,16 +48,48 @@ export const FALLBACK_HIJRI: HijriDateInfo = {
   year: '1447',
 };
 
+type CachedPrayerTimes = {
+  timings?: PrayerTimings;
+  hijri?: HijriDateInfo;
+  gregorianDate?: string;
+};
+
+function getPreferredCity(): CityOption {
+  try {
+    const preferred = localStorage.getItem('mr1_pref_city');
+    return ARAB_CITIES.find((city) => city.city === preferred) || ARAB_CITIES[0];
+  } catch {
+    return ARAB_CITIES[0];
+  }
+}
+
+function loadCachedPrayerTimes(city: CityOption): CachedPrayerTimes | null {
+  try {
+    const raw = localStorage.getItem(`mr1_prayer_times_${city.city}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedPrayerTimes;
+    if (!parsed.timings || typeof parsed.timings.Fajr !== 'string' || typeof parsed.timings.Isha !== 'string') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 /**
  * Shared prayer-time state. The home screen and the prayers screen both read
  * the same fetched timings and countdown, so the "next prayer" card can never
  * drift away from the prayer list (the previous hardcoded countdown did).
  */
 export function usePrayerTimes() {
-  const [selectedCity, setSelectedCity] = useState<CityOption>(ARAB_CITIES[0]);
-  const [timings, setTimings] = useState<PrayerTimings>(FALLBACK_TIMINGS);
-  const [hijri, setHijri] = useState<HijriDateInfo>(FALLBACK_HIJRI);
-  const [gregorianDate, setGregorianDate] = useState<string>('2026');
+  const [selectedCity, setSelectedCity] = useState<CityOption>(getPreferredCity);
+  const [timings, setTimings] = useState<PrayerTimings>(() =>
+    loadCachedPrayerTimes(getPreferredCity())?.timings || FALLBACK_TIMINGS
+  );
+  const [hijri, setHijri] = useState<HijriDateInfo>(() =>
+    loadCachedPrayerTimes(getPreferredCity())?.hijri || FALLBACK_HIJRI
+  );
+  const [gregorianDate, setGregorianDate] = useState<string>(() =>
+    loadCachedPrayerTimes(getPreferredCity())?.gregorianDate || '2026'
+  );
   const [loading, setLoading] = useState<boolean>(false);
   const [nextPrayer, setNextPrayer] = useState<NextPrayerState>({
     name: 'المغرب',
@@ -68,6 +100,10 @@ export function usePrayerTimes() {
   });
 
   const fetchTimings = async (cityObj: CityOption) => {
+    const cached = loadCachedPrayerTimes(cityObj);
+    if (cached?.timings) setTimings(cached.timings);
+    if (cached?.hijri) setHijri(cached.hijri);
+    if (cached?.gregorianDate) setGregorianDate(cached.gregorianDate);
     setLoading(true);
     try {
       const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(
@@ -76,14 +112,24 @@ export function usePrayerTimes() {
       const res = await fetch(url);
       if (!res.ok) throw new Error('Prayer time fetch error');
       const json = await res.json();
-      if (json?.data?.timings) {
-        setTimings(json.data.timings);
-      }
-      if (json?.data?.date?.hijri) {
-        setHijri(json.data.date.hijri);
-      }
-      if (json?.data?.date?.gregorian?.date) {
-        setGregorianDate(json.data.date.gregorian.date);
+      const nextTimings = json?.data?.timings as PrayerTimings | undefined;
+      const nextHijri = json?.data?.date?.hijri as HijriDateInfo | undefined;
+      const nextGregorianDate = json?.data?.date?.gregorian?.date as string | undefined;
+
+      if (nextTimings) setTimings(nextTimings);
+      if (nextHijri) setHijri(nextHijri);
+      if (nextGregorianDate) setGregorianDate(nextGregorianDate);
+
+      if (nextTimings) {
+        try {
+          localStorage.setItem(`mr1_prayer_times_${cityObj.city}`, JSON.stringify({
+            timings: nextTimings,
+            hijri: nextHijri,
+            gregorianDate: nextGregorianDate,
+          }));
+        } catch {
+          // Cached timings are an enhancement; live prayer times still work.
+        }
       }
     } catch {
       // Keep the last known timings; the UI remains usable offline.
