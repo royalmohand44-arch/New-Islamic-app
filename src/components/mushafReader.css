@@ -1172,3 +1172,41 @@ body:has(.mushaf-reader--immersive) .mr1-topbar {
     transition: background-color 180ms ease;
   }
 }
+
+
+/* Final paper calibration: warmer whites, softer dark paper, stronger text contrast. */
+.mushaf-page--light {
+  --mushaf-bg: #fffaf0;
+  --mushaf-glow: rgba(183, 143, 77, 0.075);
+  --mushaf-text: #21190f;
+  --mushaf-muted: #766348;
+  --mushaf-gold: #8b642b;
+  --mushaf-line: rgba(139, 100, 43, 0.24);
+  --mushaf-frame: rgba(139, 100, 43, 0.2);
+  --mushaf-border: rgba(139, 100, 43, 0.28);
+  background-color: #fffaf0 !important;
+}
+
+.mushaf-page--dark {
+  --mushaf-bg: #1b1915;
+  --mushaf-glow: rgba(222, 190, 129, 0.09);
+  --mushaf-text: #f3ead8;
+  --mushaf-muted: #b7a98d;
+  --mushaf-gold: #dfbf7d;
+  --mushaf-line: rgba(223, 191, 125, 0.24);
+  --mushaf-frame: rgba(223, 191, 125, 0.15);
+  --mushaf-border: rgba(223, 191, 125, 0.25);
+  background-color: #1b1915 !important;
+}
+
+.mushaf-reader--immersive .mushaf-page--light {
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.72), transparent 76%),
+    linear-gradient(180deg, rgba(198,164,105,.035), transparent 35%) !important;
+}
+
+.mushaf-reader--immersive .mushaf-page--dark {
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(255,225,174,.045), transparent 75%),
+    linear-gradient(180deg, rgba(255,255,255,.018), transparent 35%) !important;
+}
